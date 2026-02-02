@@ -31,10 +31,13 @@ class SnapshotReconciliation(BaseModel):
 
 class SnapshotUpdate(BaseModel):
     snapshot_date: Optional[date] = None
-    total_stocks_value: Optional[float] = None
-    total_options_value: Optional[float] = None
     cash_balance: Optional[float] = None
     notes: Optional[str] = None
+    voo_price: Optional[float] = None
+    snapshot_details: Optional[dict] = None
+    # Legacy fields
+    total_stocks_value: Optional[float] = None
+    total_options_value: Optional[float] = None
 
 @router.put("/{snapshot_id}")
 def update_snapshot(snapshot_id: int, data: SnapshotUpdate, db: Session = Depends(get_db)):
@@ -43,37 +46,86 @@ def update_snapshot(snapshot_id: int, data: SnapshotUpdate, db: Session = Depend
     if not snapshot:
         raise HTTPException(status_code=404, detail="Snapshot not found")
     
-    # Update fields if provided
-    if data.snapshot_date:
-        snapshot.snapshot_date = data.snapshot_date
-    if data.total_stocks_value is not None:
-        snapshot.total_stocks_value = data.total_stocks_value
-    if data.total_options_value is not None:
-        snapshot.total_options_value = data.total_options_value
-    if data.cash_balance is not None:
-        snapshot.cash_balance = data.cash_balance
-    if data.notes is not None:
-        snapshot.notes = data.notes
+    try:
+        # Update fields if provided
+        if data.snapshot_date:
+            snapshot.snapshot_date = data.snapshot_date
         
-    # Recalculate total
-    snapshot.total_portfolio_value = (
-        snapshot.total_stocks_value + 
-        snapshot.total_options_value + 
-        snapshot.total_bonds_value + 
-        snapshot.cash_balance
-    )
-    
-    db.commit()
-    
-    # Trigger benchmark recalculation as history changed
-    recalculate_benchmark(db)
-    
-    return {"status": "success"}
+        if data.cash_balance is not None:
+            snapshot.cash_balance = data.cash_balance
+        if data.notes is not None:
+            snapshot.notes = data.notes
+            
+        # Handle VOO Price Update
+        if data.voo_price is not None:
+            from services.price_service import set_price_manually
+            set_price_manually("VOO", data.voo_price, db, snapshot.snapshot_date, source="snapshot", commit_db=False)
+            
+        # Handle Details & Consistency
+        if data.snapshot_details:
+            snapshot.snapshot_details = data.snapshot_details
+            
+            # Recalculate totals from details
+            stocks = data.snapshot_details.get("stocks", [])
+            options = data.snapshot_details.get("options", [])
+            
+            snapshot.total_stocks_value = sum(item.get("current_value", 0) for item in stocks)
+            snapshot.total_options_value = sum(item.get("current_value", 0) for item in options)
+            
+            # Update Individual Asset Prices
+            for item in stocks + options:
+                ticker = item.get("ticker")
+                val = item.get("current_value", 0)
+                qty = item.get("quantity", 0)
+                asset_id = item.get("id")
+                
+                if ticker and qty > 0:
+                    unit_price = val / qty
+                    PortfolioService._save_snapshot_price(db, ticker, unit_price, snapshot.snapshot_date, asset_id=asset_id)
+                    
+        elif data.total_stocks_value is not None or data.total_options_value is not None:
+             # Legacy/Manual override if details not provided
+             if data.total_stocks_value is not None:
+                 snapshot.total_stocks_value = data.total_stocks_value
+             if data.total_options_value is not None:
+                 snapshot.total_options_value = data.total_options_value
+            
+        # Recalculate total
+        snapshot.total_portfolio_value = (
+            snapshot.total_stocks_value + 
+            snapshot.total_options_value + 
+            snapshot.total_bonds_value + 
+            snapshot.cash_balance
+        )
+        
+        db.commit()
+        
+        # Trigger benchmark recalculation as history changed
+        recalculate_benchmark(db)
+        
+        return {"status": "success"}
+    except Exception as e:
+        db.rollback()
+        raise HTTPException(status_code=400, detail=str(e))
 
 @router.get("", response_model=list[MonthlySnapshotResponse])
 def get_all_snapshots(db: Session = Depends(get_db)):
     snapshots = db.query(MonthlySnapshot).order_by(MonthlySnapshot.snapshot_date.desc()).all()
-    return [MonthlySnapshotResponse.model_validate(s) for s in snapshots]
+    results = []
+    
+    from services.price_service import get_sp500_price
+    
+    for s in snapshots:
+        resp = MonthlySnapshotResponse.model_validate(s)
+        # Fetch VOO price for this date
+        try:
+             price = get_sp500_price(s.snapshot_date.isoformat(), db)
+             resp.voo_price = price
+        except:
+             pass
+        results.append(resp)
+        
+    return results
 
 @router.get("/reconciliation-data")
 def get_reconciliation_data(db: Session = Depends(get_db)):

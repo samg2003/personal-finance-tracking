@@ -34,6 +34,18 @@ class MonthlySnapshotCreate(BaseModel):
     notes: Optional[str] = None
 
 
+class SnapshotUpdate(BaseModel):
+    snapshot_date: Optional[date] = None
+    cash_balance: Optional[float] = None
+    notes: Optional[str] = None
+    voo_price: Optional[float] = None
+    snapshot_details: Optional[dict] = None # Full updated details
+    
+    # Legacy/Computed fields (optional, if details not provided)
+    total_stocks_value: Optional[float] = None
+    total_options_value: Optional[float] = None
+
+
 class MonthlySnapshotResponse(BaseModel):
     id: int
     snapshot_date: date
@@ -43,6 +55,7 @@ class MonthlySnapshotResponse(BaseModel):
     total_portfolio_value: float
     snapshot_details: Optional[dict]
     notes: Optional[str]
+    voo_price: Optional[float] = None
 
     class Config:
         from_attributes = True

@@ -23,87 +23,199 @@ import {
 function EditSnapshotModal({ snapshot, isOpen, onClose, onSave }) {
     const [formData, setFormData] = useState({
         snapshot_date: '',
-        total_stocks_value: '',
-        total_options_value: '',
         cash_balance: '',
-        notes: ''
+        voo_price: '',
+        notes: '',
+        stocks: [],
+        options: []
     });
 
     useEffect(() => {
         if (snapshot) {
+            const details = snapshot.snapshot_details || { stocks: [], options: [] };
             setFormData({
                 snapshot_date: snapshot.snapshot_date,
-                total_stocks_value: snapshot.total_stocks_value,
-                total_options_value: snapshot.total_options_value,
                 cash_balance: snapshot.cash_balance,
-                notes: snapshot.notes || ''
+                voo_price: snapshot.voo_price || '',
+                notes: snapshot.notes || '',
+                stocks: details.stocks || [],
+                options: details.options || []
             });
         }
     }, [snapshot]);
 
+    const updateAssetValue = (type, index, newValue) => {
+        const assets = [...formData[type]];
+        const asset = { ...assets[index] };
+        asset.current_value = parseFloat(newValue) || 0;
+        assets[index] = asset;
+        setFormData({ ...formData, [type]: assets });
+    };
+
+    const calculateTotals = () => {
+        const stocksTotal = formData.stocks.reduce((sum, s) => sum + (s.current_value || 0), 0);
+        const optionsTotal = formData.options.reduce((sum, o) => sum + (o.current_value || 0), 0);
+        return { stocksTotal, optionsTotal, total: stocksTotal + optionsTotal + parseFloat(formData.cash_balance || 0) };
+    };
+
+    const totals = calculateTotals();
+
     const handleSubmit = (e) => {
         e.preventDefault();
-        onSave({
-            ...formData,
-            total_stocks_value: parseFloat(formData.total_stocks_value),
-            total_options_value: parseFloat(formData.total_options_value),
-            cash_balance: parseFloat(formData.cash_balance)
-        });
+
+        const payload = {
+            snapshot_date: formData.snapshot_date,
+            cash_balance: parseFloat(formData.cash_balance),
+            notes: formData.notes,
+            snapshot_details: {
+                stocks: formData.stocks,
+                options: formData.options
+            }
+        };
+
+        if (formData.voo_price) {
+            payload.voo_price = parseFloat(formData.voo_price);
+        }
+
+        onSave(payload);
     };
 
     return (
         <Modal isOpen={isOpen} onClose={onClose} title="Edit Snapshot">
-            <form onSubmit={handleSubmit} className="space-y-4">
-                <div>
-                    <Label>Date</Label>
-                    <Input
-                        type="date"
-                        value={formData.snapshot_date}
-                        onChange={e => setFormData({ ...formData, snapshot_date: e.target.value })}
-                    />
-                </div>
-                <div className="grid grid-cols-2 gap-4">
+            <form onSubmit={handleSubmit} className="space-y-4 max-h-[80vh] overflow-y-auto">
+                {/* Top Section: Date, Cash, VOO */}
+                <div className="grid grid-cols-3 gap-4">
                     <div>
-                        <Label>Total Stocks ($)</Label>
+                        <Label>Date</Label>
                         <Input
-                            type="number" step="0.01"
-                            value={formData.total_stocks_value}
-                            onChange={e => setFormData({ ...formData, total_stocks_value: e.target.value })}
+                            type="date"
+                            value={formData.snapshot_date}
+                            onChange={e => setFormData({ ...formData, snapshot_date: e.target.value })}
                         />
                     </div>
                     <div>
-                        <Label>Total Options ($)</Label>
+                        <Label>Cash Balance ($)</Label>
                         <Input
                             type="number" step="0.01"
-                            value={formData.total_options_value}
-                            onChange={e => setFormData({ ...formData, total_options_value: e.target.value })}
+                            value={formData.cash_balance}
+                            onChange={e => setFormData({ ...formData, cash_balance: e.target.value })}
+                        />
+                    </div>
+                    <div>
+                        <Label>S&P 500 Price (VOO)</Label>
+                        <Input
+                            type="number" step="0.01"
+                            value={formData.voo_price}
+                            onChange={e => setFormData({ ...formData, voo_price: e.target.value })}
+                            placeholder="Optional"
                         />
                     </div>
                 </div>
-                <div>
-                    <Label>Cash Balance ($)</Label>
-                    <Input
-                        type="number" step="0.01"
-                        value={formData.cash_balance}
-                        onChange={e => setFormData({ ...formData, cash_balance: e.target.value })}
-                    />
+
+                {/* Stocks Table */}
+                {formData.stocks.length > 0 && (
+                    <div>
+                        <Label className="mb-2 block">Stocks</Label>
+                        <div className="border border-border rounded-lg overflow-hidden">
+                            <table className="w-full text-sm">
+                                <thead className="bg-muted/50">
+                                    <tr>
+                                        <th className="text-left p-2">Ticker</th>
+                                        <th className="text-right p-2">Shares</th>
+                                        <th className="text-right p-2">Value ($)</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {formData.stocks.map((stock, idx) => (
+                                        <tr key={idx} className="border-t border-border">
+                                            <td className="p-2">{stock.ticker}</td>
+                                            <td className="text-right p-2">{stock.quantity || stock.shares}</td>
+                                            <td className="text-right p-2">
+                                                <Input
+                                                    type="number"
+                                                    step="0.01"
+                                                    value={stock.current_value}
+                                                    onChange={e => updateAssetValue('stocks', idx, e.target.value)}
+                                                    className="text-right"
+                                                />
+                                            </td>
+                                        </tr>
+                                    ))}
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                )}
+
+                {/* Options Table */}
+                {formData.options.length > 0 && (
+                    <div>
+                        <Label className="mb-2 block">Options</Label>
+                        <div className="border border-border rounded-lg overflow-hidden">
+                            <table className="w-full text-sm">
+                                <thead className="bg-muted/50">
+                                    <tr>
+                                        <th className="text-left p-2">Position</th>
+                                        <th className="text-right p-2">Contracts</th>
+                                        <th className="text-right p-2">Value ($)</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {formData.options.map((option, idx) => (
+                                        <tr key={idx} className="border-t border-border">
+                                            <td className="p-2 text-xs">{option.display_name || option.ticker}</td>
+                                            <td className="text-right p-2">{option.quantity}</td>
+                                            <td className="text-right p-2">
+                                                <Input
+                                                    type="number"
+                                                    step="0.01"
+                                                    value={option.current_value}
+                                                    onChange={e => updateAssetValue('options', idx, e.target.value)}
+                                                    className="text-right"
+                                                />
+                                            </td>
+                                        </tr>
+                                    ))}
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                )}
+
+                {/* Totals Summary */}
+                <div className="bg-muted/30 p-3 rounded-lg space-y-1 text-sm">
+                    <div className="flex justify-between">
+                        <span>Stocks Total:</span>
+                        <span className="font-semibold">{formatCurrency(totals.stocksTotal)}</span>
+                    </div>
+                    <div className="flex justify-between">
+                        <span>Options Total:</span>
+                        <span className="font-semibold">{formatCurrency(totals.optionsTotal)}</span>
+                    </div>
+                    <div className="flex justify-between">
+                        <span>Cash:</span>
+                        <span className="font-semibold">{formatCurrency(parseFloat(formData.cash_balance || 0))}</span>
+                    </div>
+                    <div className="flex justify-between pt-2 border-t border-border text-base">
+                        <span className="font-bold">Portfolio Total:</span>
+                        <span className="font-bold text-primary">{formatCurrency(totals.total)}</span>
+                    </div>
                 </div>
+
+                {/* Notes */}
                 <div>
                     <Label>Notes</Label>
                     <Textarea
                         value={formData.notes}
                         onChange={e => setFormData({ ...formData, notes: e.target.value })}
+                        rows={2}
                     />
                 </div>
-                <div className="flex justify-end gap-2">
+
+                {/* Actions */}
+                <div className="flex justify-end gap-2 pt-2">
                     <Button type="button" variant="outline" onClick={onClose}>Cancel</Button>
                     <Button type="submit">Save Changes</Button>
-                </div>
-                <div className="bg-yellow-500/10 p-3 rounded text-sm text-yellow-500 flex gap-2 items-start mt-4">
-                    <AlertTriangle className="h-4 w-4 mt-0.5" />
-                    <div>
-                        Warning: Editing totals manually creates a discrepancy with the detailed asset breakdown. Only do this to fix errors.
-                    </div>
                 </div>
             </form>
         </Modal>
