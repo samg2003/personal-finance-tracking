@@ -145,8 +145,8 @@ export async function getPriceCache(limit = 50) {
 // LEGACY MAPPINGS (for compatibility during migration)
 export const getStockHoldings = () => getAssets(null, 'stock');
 export const getOpenOptions = () => getAssets(null, 'option');
-export const addStockTrade = (trade) => addUnifiedTrade({ ...trade, asset_type: 'stock' });
-export const addOptionStrategy = (strategy) => addUnifiedTrade({ ...strategy, asset_type: 'option' });
+export const addStockTrade = (trade) => addUnifiedTrade({ asset_type: 'stock', ...trade });
+export const addOptionStrategy = (strategy) => addUnifiedTrade({ asset_type: 'option', ...strategy });
 export const closeOptionStrategy = (id, data) => fetchApi(`/assets/${id}/close`, { method: 'PUT', body: data });
 export const deleteOptionStrategy = (id) => fetchApi(`/assets/${id}`, { method: 'DELETE' });
 export const deleteTrade = (id) => fetchApi(`/assets/trades/${id}`, { method: 'DELETE' });

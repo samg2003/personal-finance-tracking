@@ -176,8 +176,9 @@ export function UnifiedTradeForm({ isOpen, onClose, onSubmitStock, onSubmitOptio
             onSubmitStock({
                 ticker: buyData.ticker.toUpperCase(),
                 action: 'buy',
-                shares: parseFloat(buyData.shares),
-                price_per_share: parseFloat(buyData.price_per_share),
+                quantity: parseFloat(buyData.shares),
+                price_per_unit: parseFloat(buyData.price_per_share),
+                total_amount: parseFloat(buyData.shares) * parseFloat(buyData.price_per_share),
                 trade_date: buyData.trade_date,
             });
         } else if (tradeType === 'sell') {
@@ -186,8 +187,9 @@ export function UnifiedTradeForm({ isOpen, onClose, onSubmitStock, onSubmitOptio
             onSubmitStock({
                 ticker: sellData.ticker.toUpperCase(),
                 action: 'sell',
-                shares: parseFloat(sellData.shares),
-                price_per_share: parseFloat(sellData.price_per_share),
+                quantity: parseFloat(sellData.shares),
+                price_per_unit: parseFloat(sellData.price_per_share),
+                total_amount: parseFloat(sellData.shares) * parseFloat(sellData.price_per_share),
                 trade_date: sellData.trade_date,
                 asset_type: isOption ? 'option' : 'stock',
                 asset_id: parseInt(sellData.holding_id)
@@ -198,10 +200,13 @@ export function UnifiedTradeForm({ isOpen, onClose, onSubmitStock, onSubmitOptio
                 strategy_type: optionData.strategy_type,
                 expiration_date: optionData.expiration_date,
                 quantity: parseInt(optionData.quantity),
+                price_per_unit: parseFloat(optionData.premium_paid) / parseInt(optionData.quantity),
+                total_amount: parseFloat(optionData.premium_paid),
+                action: optionData.action || 'buy',
                 premium_paid: parseFloat(optionData.premium_paid),
                 underlying_price: optionData.underlying_price_at_entry ? parseFloat(optionData.underlying_price_at_entry) : null,
                 underlying_price_at_entry: optionData.underlying_price_at_entry ? parseFloat(optionData.underlying_price_at_entry) : null,
-                entry_date: optionData.entry_date,
+                trade_date: optionData.trade_date,
                 notes: optionData.notes || null,
             };
 
@@ -482,8 +487,8 @@ export function UnifiedTradeForm({ isOpen, onClose, onSubmitStock, onSubmitOptio
                                 <Input type="number" step="0.01" name="underlying_price_at_entry" value={optionData.underlying_price_at_entry} onChange={handleOptionChange} placeholder="175.50" />
                             </div>
                             <div>
-                                <Label>Entry Date</Label>
-                                <Input type="date" name="entry_date" value={optionData.entry_date} onChange={handleOptionChange} />
+                                <Label>Trade Date</Label>
+                                <Input type="date" name="trade_date" value={optionData.trade_date} onChange={handleOptionChange} />
                             </div>
                         </div>
                     </>

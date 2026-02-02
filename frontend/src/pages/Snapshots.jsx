@@ -553,7 +553,7 @@ export default function Snapshots() {
                                                 const { cx, cy, payload } = props;
                                                 const color = payload.estimated_deposit >= 0 ? '#22c55e' : '#ef4444';
                                                 return (
-                                                    <circle cx={cx} cy={cy} r={4} stroke={color} strokeWidth={2} fill="#0f172a" />
+                                                    <circle key={props.key} cx={cx} cy={cy} r={4} stroke={color} strokeWidth={2} fill="#0f172a" />
                                                 );
                                             }}
                                         />

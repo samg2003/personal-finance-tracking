@@ -86,7 +86,15 @@ class PortfolioService:
         """
         ticker = trade_data["ticker"].upper()
         asset_type = AssetType(trade_data["asset_type"])
-        trade_date = trade_data.get("trade_date") or date.today()
+        
+        trade_date = trade_data.get("trade_date")
+        if isinstance(trade_date, str):
+            try:
+                trade_date = date.fromisoformat(trade_date)
+            except ValueError:
+                trade_date = date.today() # Fallback
+        elif not trade_date:
+            trade_date = date.today()
         asset_id = trade_data.get("asset_id")
         
         # 1. Find or Create Asset
