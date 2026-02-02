@@ -51,6 +51,15 @@ def get_exposure_by_ticker(db: Session = Depends(get_db)):
         exposure[ticker]["stock_value"] = stock_val
         exposure[ticker]["stock_cost_basis"] = holding.avg_cost_basis
     
+    # Get latest snapshot details for option valuations
+    snapshot_option_values = {}
+    if latest_snapshot and latest_snapshot.snapshot_details:
+        details = latest_snapshot.snapshot_details
+        if isinstance(details, dict) and "options" in details:
+            for opt in details["options"]:
+                if "id" in opt and "current_value" in opt:
+                    snapshot_option_values[opt["id"]] = opt["current_value"]
+
     for option in options:
         ticker = option.ticker.upper()
         if ticker not in exposure:
@@ -63,8 +72,14 @@ def get_exposure_by_ticker(db: Session = Depends(get_db)):
                 "options_value": 0,
             }
         
-        # Use premium paid * quantity as value
-        opt_val = option.premium_paid * option.quantity
+        # Use snapshot value if available, else fallback to premium (or 0)
+        # Note: If no snapshot exists, premium_paid is the "cost basis", but current value might be unknown
+        # We'll use premium_paid as a proxy for "initial value" if no update exists
+        if option.id in snapshot_option_values:
+            opt_val = snapshot_option_values[option.id]
+        else:
+            opt_val = option.premium_paid * option.quantity
+            
         exposure[ticker]["options_count"] += option.quantity
         exposure[ticker]["options_value"] += opt_val
         

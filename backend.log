@@ -1599,3 +1599,95 @@ INFO:     127.0.0.1:53683 - "GET /snapshots/reconciliation-data HTTP/1.1" 200 OK
 INFO:     127.0.0.1:53686 - "GET /snapshots/reconciliation-data HTTP/1.1" 200 OK
 INFO:     127.0.0.1:53694 - "GET /settings/ HTTP/1.1" 200 OK
 INFO:     127.0.0.1:53696 - "GET /settings/ HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54005 - "GET /dashboard/expiring HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54004 - "GET /dashboard/summary HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54009 - "GET /benchmark/comparison HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54013 - "GET /dashboard/expiring HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54010 - "GET /stocks/trades/recent?limit=5 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54015 - "GET /dashboard/summary HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54022 - "GET /benchmark/comparison HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54025 - "GET /stocks/trades/recent?limit=5 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54031 - "GET /exposure/by-ticker HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54034 - "GET /exposure/by-ticker HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54179 - "GET /dashboard/expiring HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54177 - "GET /dashboard/summary HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54181 - "GET /benchmark/comparison HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54185 - "GET /dashboard/expiring HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54182 - "GET /stocks/trades/recent?limit=5 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54187 - "GET /dashboard/summary HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54190 - "GET /benchmark/comparison HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54193 - "GET /stocks/trades/recent?limit=5 HTTP/1.1" 200 OK
+WARNING:  WatchFiles detected changes in 'routers/exposure.py'. Reloading...
+INFO:     Shutting down
+INFO:     Waiting for application shutdown.
+INFO:     Application shutdown complete.
+INFO:     Finished server process [27845]
+/Users/sambhavgupta/Library/Python/3.9/lib/python/site-packages/urllib3/__init__.py:35: NotOpenSSLWarning: urllib3 v2 only supports OpenSSL 1.1.1+, currently the 'ssl' module is compiled with 'LibreSSL 2.8.3'. See: https://github.com/urllib3/urllib3/issues/3020
+  warnings.warn(
+INFO:     Started server process [28594]
+INFO:     Waiting for application startup.
+INFO:     Application startup complete.
+INFO:     127.0.0.1:54288 - "GET /stocks?include_prices=false HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54289 - "GET /stocks/trades/recent?limit=50 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54293 - "GET /stocks?include_prices=false HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54295 - "GET /stocks/trades/recent?limit=50 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54298 - "GET /stocks?include_prices=true HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54301 - "GET /stocks?include_prices=true HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54311 - "GET /options/exposure HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54314 - "GET /options/expiring?days=90 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54317 - "GET /options/exposure HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54319 - "GET /options/expiring?days=90 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54324 - "GET /snapshots HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54326 - "GET /snapshots/reconciliation-data?skip_prices=true HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54330 - "GET /snapshots HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54332 - "GET /snapshots/reconciliation-data?skip_prices=true HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54335 - "GET /snapshots/reconciliation-data HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54338 - "GET /snapshots/reconciliation-data HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54347 - "GET /settings/ HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54349 - "GET /settings/ HTTP/1.1" 200 OK
+WARNING:  WatchFiles detected changes in 'routers/options.py'. Reloading...
+INFO:     Shutting down
+INFO:     Waiting for application shutdown.
+INFO:     Application shutdown complete.
+INFO:     Finished server process [28594]
+/Users/sambhavgupta/Library/Python/3.9/lib/python/site-packages/urllib3/__init__.py:35: NotOpenSSLWarning: urllib3 v2 only supports OpenSSL 1.1.1+, currently the 'ssl' module is compiled with 'LibreSSL 2.8.3'. See: https://github.com/urllib3/urllib3/issues/3020
+  warnings.warn(
+INFO:     Started server process [28609]
+INFO:     Waiting for application startup.
+INFO:     Application startup complete.
+WARNING:  WatchFiles detected changes in 'routers/options.py'. Reloading...
+INFO:     Shutting down
+INFO:     Waiting for application shutdown.
+INFO:     Application shutdown complete.
+INFO:     Finished server process [28609]
+/Users/sambhavgupta/Library/Python/3.9/lib/python/site-packages/urllib3/__init__.py:35: NotOpenSSLWarning: urllib3 v2 only supports OpenSSL 1.1.1+, currently the 'ssl' module is compiled with 'LibreSSL 2.8.3'. See: https://github.com/urllib3/urllib3/issues/3020
+  warnings.warn(
+INFO:     Started server process [28615]
+INFO:     Waiting for application startup.
+INFO:     Application startup complete.
+INFO:     127.0.0.1:54504 - "GET /settings/ HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54506 - "GET /settings/ HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54515 - "GET /snapshots HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54517 - "GET /snapshots/reconciliation-data?skip_prices=true HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54519 - "GET /snapshots HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54521 - "GET /snapshots/reconciliation-data?skip_prices=true HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54525 - "GET /snapshots/reconciliation-data HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54528 - "GET /snapshots/reconciliation-data HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54606 - "GET /stocks?include_prices=false HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54607 - "GET /stocks/trades/recent?limit=50 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54610 - "GET /stocks?include_prices=false HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54612 - "GET /stocks/trades/recent?limit=50 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54615 - "GET /stocks?include_prices=true HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54618 - "GET /stocks?include_prices=true HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54636 - "GET /exposure/by-ticker HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54639 - "GET /exposure/by-ticker HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54651 - "GET /options/expiring?days=90 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54650 - "GET /options/exposure HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54655 - "GET /options/expiring?days=90 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54656 - "GET /options/exposure HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54734 - "GET /snapshots HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54735 - "GET /snapshots/reconciliation-data?skip_prices=true HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54739 - "GET /snapshots HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54740 - "GET /snapshots/reconciliation-data?skip_prices=true HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54743 - "GET /snapshots/reconciliation-data HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54746 - "GET /snapshots/reconciliation-data HTTP/1.1" 200 OK
