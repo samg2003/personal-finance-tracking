@@ -216,7 +216,7 @@ def get_prices_batch(tickers: list[str], db: Optional[Session] = None, force_ref
     return result
 
 
-def set_price_manually(ticker: str, price: float, db: Session, date_val: Optional[date] = None, source: str = "manual"):
+def set_price_manually(ticker: str, price: float, db: Session, date_val: Optional[date] = None, source: str = "manual", commit_db: bool = True):
     """Manually set a price in the DB cache."""
     ticker = ticker.upper()
     target_date = date_val or date.today()
@@ -240,11 +240,18 @@ def set_price_manually(ticker: str, price: float, db: Session, date_val: Optiona
                 updated_at=datetime.now()
             )
             db.add(new_price)
-        db.commit()
+            
+        if commit_db:
+            db.commit()
+        else:
+            db.flush() # Ensure ID availability or just stage it
+            
         logger.info(f"Manually set {ticker} on {target_date}: {price}")
     except Exception as e:
         logger.error(f"Failed to set manual price: {e}")
-        db.rollback()
+        if commit_db:
+            db.rollback()
+        raise e
 
 
 def get_sp500_price(date_str: Optional[str] = None, db: Optional[Session] = None) -> Optional[float]:

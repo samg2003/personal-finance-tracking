@@ -140,7 +140,7 @@ def create_reconciliation_snapshot(data: SnapshotReconciliation, db: Session = D
         
         if data.sp500_price:
             from services.price_service import set_price_manually
-            set_price_manually("VOO", data.sp500_price, db, data.snapshot_date or date.today(), source="snapshot")
+            set_price_manually("VOO", data.sp500_price, db, data.snapshot_date or date.today(), source="snapshot", commit_db=False)
 
         db_snapshot = PortfolioService.create_snapshot(
             db=db,
@@ -152,6 +152,7 @@ def create_reconciliation_snapshot(data: SnapshotReconciliation, db: Session = D
         recalculate_benchmark(db)
         return MonthlySnapshotResponse.model_validate(db_snapshot)
     except Exception as e:
+        db.rollback()
         raise HTTPException(status_code=400, detail=str(e))
 
 @router.delete("/{snapshot_id}")

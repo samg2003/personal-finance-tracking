@@ -138,41 +138,58 @@ def recalculate_benchmark(db: Session) -> list[SP500Benchmark]:
         cumulative_deposit += net_flow
         
         # 2. Buy/Sell S&P 500 (VOO) shares with this flow
-        # Get price effectively at the snapshot date (or close to it)
-        price_date_str = snapshot.snapshot_date.strftime("%Y-%m-%d")
-        sp500_price = get_sp500_price(price_date_str, db=db)
+        # MID-POINT MODEL: Assume flow happened at the middle of the interval
         
-        if not sp500_price or sp500_price <= 0:
-            # Fallback if price missing: use previous or just skip share update (keep cash? no, simple model)
-            # Try to fetch current price as last resort if very recent?
-            # Or just warn.
-            logger.warning(f"Missing S&P 500 price for {price_date_str}, skipping share update")
-            # If we assume flow happened, but no price, effectively we hold cash? 
-            # Let's assume price didn't change from last known? No, that's complex.
-            # Just skip adding shares, which is penalty. Best effort.
-            pass
+        # A. Determine Valuation Price (End of Period)
+        valuation_date_str = snapshot.snapshot_date.strftime("%Y-%m-%d")
+        valuation_price = get_sp500_price(valuation_date_str, db=db)
+        
+        # B. Determine Buy Price (Mid-Point of Period)
+        buy_price = valuation_price # Default fallback
+        mid_log_msg = "End-of-Period"
+        
+        if i > 0:
+            # Calculate mid-point date
+            prev_snapshot_date = snapshots[i-1].snapshot_date
+            interval_days = (snapshot.snapshot_date - prev_snapshot_date).days
+            mid_date = prev_snapshot_date + timedelta(days=max(1, interval_days // 2))
+            
+            mid_price_val = get_sp500_price(mid_date.strftime("%Y-%m-%d"), db=db)
+            
+            if mid_price_val and mid_price_val > 0:
+                buy_price = mid_price_val
+                mid_log_msg = f"Mid-Point ({mid_date})"
+            else:
+                # Fallback: Linear Interpolation if mid-point data missing (e.g. future/simulated)
+                start_date_str = prev_snapshot_date.strftime("%Y-%m-%d")
+                start_price = get_sp500_price(start_date_str, db=db)
+                
+                if start_price and start_price > 0 and valuation_price and valuation_price > 0:
+                    buy_price = (start_price + valuation_price) / 2
+                    mid_log_msg = f"Interpolated ({start_price} -> {valuation_price})"
+        
+        # C. Execute "Trade"
+        if not buy_price or buy_price <= 0:
+            logger.warning(f"Missing S&P 500 price for {mid_log_msg}, skipping share update")
+            shares_change = 0
         else:
-            shares_change = net_flow / sp500_price
+            shares_change = net_flow / buy_price
             cumulative_shares += shares_change
+            
+        # 3. Calculate Hypothetical Value (at End of Period)
+        if (not valuation_price or valuation_price <= 0) and cumulative_shares > 0:
+             # Try one more time if critical? 
+             # (Actually get_sp500_price is cached and robust, if it failed above it fails here)
+             pass
         
-        # 3. Calculate Hypothetical Value AT THIS SNAPSHOT TIME
-        # Logic: Value = SharesOwned * PriceAtThatTime
-        # NOTE: If we just bought shares with `net_flow`, they are worth `net_flow`.
-        # The gain comes from PREVIOUS shares changing value.
-        
-        # Ensure we have a price for valuation. If we bought, we have it. 
-        # If net_flow was 0, we might need to fetch it again if we didn't buy.
-        if (not sp500_price or sp500_price <= 0) and cumulative_shares > 0:
-             sp500_price = get_sp500_price(price_date_str, db=db)
-        
-        hypothetical_value = cumulative_shares * (sp500_price or 0)
+        hypothetical_value = cumulative_shares * (valuation_price or 0)
         
         # Store
         benchmark = SP500Benchmark(
             month=month_date,
-            estimated_deposit=net_flow, # Store monthly flow here
+            estimated_deposit=net_flow,
             cumulative_deposit=cumulative_deposit,
-            sp500_price=sp500_price,
+            sp500_price=valuation_price, # Store valuation price for display
             hypothetical_shares=cumulative_shares,
             hypothetical_value=hypothetical_value
         )
