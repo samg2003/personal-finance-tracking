@@ -68,7 +68,7 @@ export function UnifiedTradeForm({ isOpen, onClose, onSubmitStock, onSubmitOptio
             setLoadingHoldings(true);
             Promise.all([getStockHoldings(), getOpenOptions()])
                 .then(([stocks, options]) => {
-                    setHoldings(stocks.filter(h => h.shares > 0));
+                    setHoldings(stocks.filter(h => h.quantity > 0));
                     setOpenOptions(options || []);
                 })
                 .finally(() => setLoadingHoldings(false));

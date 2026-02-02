@@ -242,8 +242,10 @@ export default function Dashboard() {
                                         contentStyle={{
                                             backgroundColor: 'hsl(222.2 84% 6.5%)',
                                             border: '1px solid hsl(217.2 32.6% 17.5%)',
-                                            borderRadius: '8px'
+                                            borderRadius: '8px',
                                         }}
+                                        itemStyle={{ color: '#fff' }}
+                                        labelStyle={{ color: '#fff' }}
                                         formatter={(value) => formatCurrency(value)}
                                     />
                                     <Legend />
@@ -306,8 +308,10 @@ export default function Dashboard() {
                                         contentStyle={{
                                             backgroundColor: 'hsl(222.2 84% 6.5%)',
                                             border: '1px solid hsl(217.2 32.6% 17.5%)',
-                                            borderRadius: '8px'
+                                            borderRadius: '8px',
                                         }}
+                                        itemStyle={{ color: '#fff' }}
+                                        labelStyle={{ color: '#fff' }}
                                     />
                                 </RechartsPie>
                             </ResponsiveContainer>

@@ -16,6 +16,7 @@ import {
     getBulkTemplate,
     addStockTrade,
     addOptionStrategy,
+    getMonthlyCashflow,
 } from '@/lib/api';
 import { formatCurrency, formatDate, formatPercent, getGainLossClass, getExpiryClass, cn } from '@/lib/utils';
 import {
@@ -26,6 +27,10 @@ import {
     YAxis,
     Tooltip,
     Legend,
+    LineChart,
+    Line,
+    ReferenceLine,
+    Cell,
 } from 'recharts';
 import { ChevronDown, ChevronRight } from 'lucide-react';
 
@@ -35,6 +40,7 @@ export default function Snapshots() {
     const [reconcileLoading, setReconcileLoading] = useState(false);
     const [activeTab, setActiveTab] = useState('reconcile'); // 'reconcile', 'history', 'bulk'
     const [expandedSnapshot, setExpandedSnapshot] = useState(null);
+    const [cashflowData, setCashflowData] = useState([]);
 
     // Reconciliation state
     const [reconcileData, setReconcileData] = useState(null);
@@ -91,8 +97,12 @@ export default function Snapshots() {
     const fetchSnapshots = async () => {
         try {
             setLoading(true);
-            const snapshotsData = await getAllSnapshots();
+            const [snapshotsData, cashflowRes] = await Promise.all([
+                getAllSnapshots(),
+                getMonthlyCashflow()
+            ]);
             setSnapshots(snapshotsData);
+            setCashflowData(cashflowRes.cashflows || []);
         } catch (err) {
             console.error('Failed to fetch snapshots:', err);
         } finally {
@@ -494,6 +504,60 @@ export default function Snapshots() {
                                         <Area type="monotone" dataKey="options" name="Options" stackId="1" stroke="#a855f7" fill="url(#optionsGrad)" />
                                         <Area type="monotone" dataKey="cash" name="Cash" stackId="1" stroke="#22c55e" fill="url(#bondsGrad)" />
                                     </AreaChart>
+                                </ResponsiveContainer>
+                            </CardContent>
+                        </Card>
+                    )}
+
+                    {/* Cashflow Chart */}
+                    {cashflowData.length > 0 && (
+                        <Card className="glass">
+                            <CardHeader>
+                                <CardTitle>Net Capital Flow (Deposits & Withdrawals)</CardTitle>
+                            </CardHeader>
+                            <CardContent>
+                                <ResponsiveContainer width="100%" height={300}>
+                                    <LineChart data={cashflowData}>
+                                        <XAxis dataKey="month" tick={{ fill: '#94a3b8', fontSize: 12 }} />
+                                        <YAxis
+                                            tick={{ fill: '#94a3b8', fontSize: 12 }}
+                                            tickFormatter={(v) => `$${(v / 1000).toFixed(0)}k`}
+                                        />
+                                        <Tooltip
+                                            cursor={{ stroke: 'rgba(255,255,255,0.1)', strokeWidth: 2 }}
+                                            contentStyle={{
+                                                backgroundColor: 'hsl(222.2 84% 6.5%)',
+                                                border: '1px solid hsl(217.2 32.6% 17.5%)',
+                                                borderRadius: '8px'
+                                            }}
+                                            itemStyle={{ color: '#fff' }}
+                                            labelStyle={{ color: '#fff' }}
+                                            formatter={(value, name) => [formatCurrency(value), name === 'estimated_deposit' ? 'Net Flow' : name]}
+                                            labelFormatter={(label) => `Month: ${label}`}
+                                        />
+                                        <ReferenceLine y={0} stroke="#475569" strokeDasharray="3 3" />
+                                        <defs>
+                                            <linearGradient id="lineColor" x1="0" y1="0" x2="0" y2="1">
+                                                <stop offset="5%" stopColor="#22c55e" stopOpacity={1} />
+                                                <stop offset="95%" stopColor="#ef4444" stopOpacity={1} />
+                                            </linearGradient>
+                                        </defs>
+                                        {/* Dynamic color logic is hard in single line, defaulting to primary green for now or using custom dot */}
+                                        <Line
+                                            type="monotone"
+                                            dataKey="estimated_deposit"
+                                            name="Net Flow"
+                                            stroke="#22c55e"
+                                            strokeWidth={2}
+                                            dot={(props) => {
+                                                const { cx, cy, payload } = props;
+                                                const color = payload.estimated_deposit >= 0 ? '#22c55e' : '#ef4444';
+                                                return (
+                                                    <circle cx={cx} cy={cy} r={4} stroke={color} strokeWidth={2} fill="#0f172a" />
+                                                );
+                                            }}
+                                        />
+                                    </LineChart>
                                 </ResponsiveContainer>
                             </CardContent>
                         </Card>

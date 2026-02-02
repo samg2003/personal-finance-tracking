@@ -6,6 +6,7 @@ import { Card, CardHeader, CardTitle, CardContent } from '@/components/ui/Card';
 import { Badge } from '@/components/ui/Badge';
 import { PieChart, Pie, Cell, ResponsiveContainer, Tooltip as RechartsTooltip, Legend, BarChart, Bar, XAxis, YAxis } from 'recharts';
 import { PieChart as PieIcon, Layers, TrendingUp, Briefcase, Calculator, ChevronDown, ChevronUp } from 'lucide-react';
+import { VisualDashboard } from '@/components/VisualDashboard';
 
 const COLORS = [
     '#3b82f6', '#8b5cf6', '#eab308', '#22c55e', '#ef4444',
@@ -40,14 +41,21 @@ export default function Allocations() {
     const cash_percentage = portfolio_total > 0 ? (cash_balance / portfolio_total * 100) : 0;
     const exposures = data.exposures || [];
 
-    // Data for Left Chart: High-level Asset Class Breakdown
+    // --- DATA PREPARATION ---
+    const invested_total = stocks_total + options_total;
+    const stocksOnly = exposures.filter(e => e.stock_value > 0).sort((a, b) => b.stock_value - a.stock_value);
+    const optionsOnly = exposures.filter(e => e.options_value > 0).sort((a, b) => b.options_value - a.options_value);
+
+    // 1. High-level Asset Class Breakdown (Global Nav)
     const assetClassData = [
         { name: 'Stocks', value: stocks_total, fill: '#3b82f6', percent: portfolio_total > 0 ? (stocks_total / portfolio_total * 100) : 0 },
         { name: 'Options', value: options_total, fill: '#8b5cf6', percent: portfolio_total > 0 ? (options_total / portfolio_total * 100) : 0 },
         { name: 'Cash', value: cash_balance, fill: '#64748b', percent: cash_percentage }
     ].filter(d => d.value > 0);
 
-    // Data for Right Chart: Company Level Concentration (Invested Only)
+    // 2. Invested Company Concentration (Relative to INVESTED capital approx, or Stocks+Options)
+    // Note: User asked for "percentage relative to EACH OTHER". 
+    // Aggregate Tab -> Company Allocation: Relative to INVESTED CAPITAL (Stocks + Options).
     const topExposures = [...exposures].sort((a, b) => b.total_value - a.total_value);
     const top7 = topExposures.slice(0, 7);
     const othersValue = topExposures.slice(7).reduce((acc, e) => acc + e.total_value, 0);
@@ -56,7 +64,7 @@ export default function Allocations() {
         name: e.ticker,
         value: e.total_value,
         fill: COLORS[idx % COLORS.length],
-        percent: e.percentage
+        percent: invested_total > 0 ? (e.total_value / invested_total * 100) : 0
     }));
 
     if (othersValue > 0) {
@@ -64,12 +72,47 @@ export default function Allocations() {
             name: 'Others',
             value: othersValue,
             fill: '#94a3b8',
-            percent: portfolio_total > 0 ? (othersValue / portfolio_total * 100) : 0
+            percent: invested_total > 0 ? (othersValue / invested_total * 100) : 0
         });
     }
 
-    const stocksOnly = exposures.filter(e => e.stock_value > 0).sort((a, b) => b.stock_value - a.stock_value);
-    const optionsOnly = exposures.filter(e => e.options_value > 0).sort((a, b) => b.options_value - a.options_value);
+    // 3. Equity Concentration (Relative to STOCKS total)
+    const topStocks = stocksOnly.slice(0, 7);
+    const otherStocksValue = stocksOnly.slice(7).reduce((acc, e) => acc + e.stock_value, 0);
+    const stocksConcentrationData = topStocks.map((e, idx) => ({
+        name: e.ticker,
+        value: e.stock_value,
+        fill: COLORS[idx % COLORS.length],
+        percent: stocks_total > 0 ? (e.stock_value / stocks_total * 100) : 0
+    }));
+    if (otherStocksValue > 0) {
+        stocksConcentrationData.push({
+            name: 'Others',
+            value: otherStocksValue,
+            fill: '#94a3b8',
+            percent: stocks_total > 0 ? (otherStocksValue / stocks_total * 100) : 0
+        });
+    }
+
+    // 4. Options Concentration (Relative to OPTIONS total)
+    const topOptions = optionsOnly.slice(0, 7);
+    const otherOptionsValue = optionsOnly.slice(7).reduce((acc, e) => acc + e.options_value, 0);
+    const optionsConcentrationData = topOptions.map((e, idx) => ({
+        name: e.ticker,
+        value: e.options_value,
+        fill: COLORS[idx % COLORS.length],
+        percent: options_total > 0 ? (e.options_value / options_total * 100) : 0
+    }));
+    if (otherOptionsValue > 0) {
+        optionsConcentrationData.push({
+            name: 'Others',
+            value: otherOptionsValue,
+            fill: '#94a3b8',
+            percent: options_total > 0 ? (otherOptionsValue / options_total * 100) : 0
+        });
+    }
+
+
 
     return (
         <div className="space-y-6">
@@ -167,115 +210,11 @@ export default function Allocations() {
                         </Card>
                     </div>
 
-                    <div className="grid gap-6 md:grid-cols-2">
-                        {/* Asset Class Breakdown */}
-                        <Card className="glass">
-                            <CardHeader className="pb-0 border-b border-white/5 bg-white/5">
-                                <CardTitle className="text-sm font-bold flex items-center py-2 px-1">
-                                    <PieIcon className="h-4 w-4 mr-2 text-indigo-400" />
-                                    Asset Class Analysis
-                                </CardTitle>
-                            </CardHeader>
-                            <CardContent className="h-[340px] relative pt-4">
-                                {assetClassData.length > 0 ? (
-                                    <ResponsiveContainer width="100%" height="100%">
-                                        <PieChart>
-                                            <Pie
-                                                data={assetClassData}
-                                                cx="50%"
-                                                cy="50%"
-                                                innerRadius={75}
-                                                outerRadius={105}
-                                                paddingAngle={4}
-                                                dataKey="value"
-                                                animationDuration={1500}
-                                            >
-                                                {assetClassData.map((entry, index) => (
-                                                    <Cell key={`cell-${index}`} fill={entry.fill} stroke="rgba(255,255,255,0.05)" strokeWidth={2} />
-                                                ))}
-                                            </Pie>
-                                            <RechartsTooltip
-                                                formatter={(value, name, props) => [
-                                                    formatCurrency(value),
-                                                    `${name} (${props.payload.percent.toFixed(1)}%)`
-                                                ]}
-                                                contentStyle={{ backgroundColor: '#0f172a', border: '1px solid #1e293b', borderRadius: '12px', boxShadow: '0 20px 25px -5px rgb(0 0 0 / 0.5)' }}
-                                            />
-                                            <Legend
-                                                verticalAlign="bottom"
-                                                height={48}
-                                                iconType="circle"
-                                                formatter={(value, entry) => (
-                                                    <span className="text-[10px] font-black uppercase text-muted-foreground mr-2">
-                                                        {value} <span className="text-primary/70">{entry.payload.percent.toFixed(1)}%</span>
-                                                    </span>
-                                                )}
-                                            />
-                                        </PieChart>
-                                    </ResponsiveContainer>
-                                ) : (
-                                    <div className="flex flex-col items-center justify-center h-full text-muted-foreground gap-2">
-                                        <Briefcase className="h-8 w-8 opacity-20" />
-                                        <p className="italic text-sm">No asset data found</p>
-                                    </div>
-                                )}
-                            </CardContent>
-                        </Card>
-
-                        {/* Company Allocation */}
-                        <Card className="glass overflow-hidden">
-                            <CardHeader className="pb-0 border-b border-white/5 bg-white/5">
-                                <CardTitle className="text-sm font-bold flex items-center py-2 px-1">
-                                    <Calculator className="h-4 w-4 mr-2 text-purple-400" />
-                                    Company Allocation
-                                </CardTitle>
-                            </CardHeader>
-                            <CardContent className="h-[340px] relative pt-4">
-                                {companyData.length > 0 ? (
-                                    <ResponsiveContainer width="100%" height="100%">
-                                        <PieChart>
-                                            <Pie
-                                                data={companyData}
-                                                cx="50%"
-                                                cy="50%"
-                                                innerRadius={75}
-                                                outerRadius={105}
-                                                paddingAngle={4}
-                                                dataKey="value"
-                                                animationDuration={1500}
-                                            >
-                                                {companyData.map((entry, index) => (
-                                                    <Cell key={`cell-${index}`} fill={entry.fill} stroke="rgba(255,255,255,0.05)" strokeWidth={2} />
-                                                ))}
-                                            </Pie>
-                                            <RechartsTooltip
-                                                formatter={(value, name, props) => [
-                                                    formatCurrency(value),
-                                                    `${name} (${props.payload.percent.toFixed(1)}%)`
-                                                ]}
-                                                contentStyle={{ backgroundColor: '#0f172a', border: '1px solid #1e293b', borderRadius: '12px', boxShadow: '0 20px 25px -5px rgb(0 0 0 / 0.5)' }}
-                                            />
-                                            <Legend
-                                                verticalAlign="bottom"
-                                                height={48}
-                                                iconType="circle"
-                                                formatter={(value, entry) => (
-                                                    <span className="text-[10px] font-black uppercase text-muted-foreground mr-2">
-                                                        {value} <span className="text-primary/70">{entry.payload.percent.toFixed(1)}%</span>
-                                                    </span>
-                                                )}
-                                            />
-                                        </PieChart>
-                                    </ResponsiveContainer>
-                                ) : (
-                                    <div className="flex flex-col items-center justify-center h-full text-muted-foreground gap-2">
-                                        <Calculator className="h-8 w-8 opacity-20" />
-                                        <p className="italic text-sm">No position data found</p>
-                                    </div>
-                                )}
-                            </CardContent>
-                        </Card>
-                    </div>
+                    <VisualDashboard
+                        primaryData={assetClassData}
+                        secondaryData={companyData}
+                        secondaryTitle="Invested Concentration"
+                    />
 
                     {/* Performance Table */}
                     <Card className="glass border-t border-white/5">
@@ -328,7 +267,12 @@ export default function Allocations() {
             )}
 
             {activeTab === 'stocks' && (
-                <div className="space-y-4 animate-in slide-in-from-left-4 duration-500">
+                <div className="space-y-6 animate-in slide-in-from-left-4 duration-500">
+                    <VisualDashboard
+                        primaryData={assetClassData}
+                        secondaryData={stocksConcentrationData}
+                        secondaryTitle="Equity Concentration"
+                    />
                     <Card className="glass border-l-4 border-l-blue-500">
                         <CardHeader className="pb-2">
                             <CardTitle className="text-blue-400 flex items-center justify-between">
@@ -397,7 +341,12 @@ export default function Allocations() {
             )}
 
             {activeTab === 'options' && (
-                <div className="space-y-4 animate-in slide-in-from-right-4 duration-500">
+                <div className="space-y-6 animate-in slide-in-from-right-4 duration-500">
+                    <VisualDashboard
+                        primaryData={assetClassData}
+                        secondaryData={optionsConcentrationData}
+                        secondaryTitle="Options Concentration"
+                    />
                     {/* Options Table Header (Dashed for layout) */}
                     <div className="hidden lg:grid grid-cols-12 gap-4 px-6 py-2 text-[10px] uppercase font-black tracking-widest text-muted-foreground/60">
                         <div className="col-span-3">Company / Ticker</div>
