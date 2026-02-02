@@ -47,6 +47,17 @@ def get_price_cache(limit: int = 50, db: Session = Depends(get_db)):
         
     return result
 
+@router.delete("/{price_id}")
+def delete_price(price_id: int, db: Session = Depends(get_db)):
+    """Delete a specific price record."""
+    price = db.query(AssetPrice).get(price_id)
+    if not price:
+        raise HTTPException(status_code=404, detail="Price record not found")
+    
+    db.delete(price)
+    db.commit()
+    return {"status": "success", "message": "Price record deleted"}
+
 @router.post("/manual")
 def set_manual_price(data: ManualPriceRequest, db: Session = Depends(get_db)):
     """

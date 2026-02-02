@@ -8,7 +8,7 @@ from datetime import date
 from typing import Optional
 from pydantic import BaseModel
 
-from database import get_db, MonthlySnapshot, Asset, AssetStatus, AssetType
+from database import get_db, MonthlySnapshot, Asset, AssetStatus, AssetType, AssetPrice
 from schemas import MonthlySnapshotResponse
 from services.portfolio_service import PortfolioService
 from services.valuation_service import ValuationService
@@ -28,6 +28,47 @@ class SnapshotReconciliation(BaseModel):
     cash_balance: float = 0
     sp500_price: Optional[float] = None
     notes: Optional[str] = None
+
+class SnapshotUpdate(BaseModel):
+    snapshot_date: Optional[date] = None
+    total_stocks_value: Optional[float] = None
+    total_options_value: Optional[float] = None
+    cash_balance: Optional[float] = None
+    notes: Optional[str] = None
+
+@router.put("/{snapshot_id}")
+def update_snapshot(snapshot_id: int, data: SnapshotUpdate, db: Session = Depends(get_db)):
+    """Update high-level snapshot values."""
+    snapshot = db.query(MonthlySnapshot).get(snapshot_id)
+    if not snapshot:
+        raise HTTPException(status_code=404, detail="Snapshot not found")
+    
+    # Update fields if provided
+    if data.snapshot_date:
+        snapshot.snapshot_date = data.snapshot_date
+    if data.total_stocks_value is not None:
+        snapshot.total_stocks_value = data.total_stocks_value
+    if data.total_options_value is not None:
+        snapshot.total_options_value = data.total_options_value
+    if data.cash_balance is not None:
+        snapshot.cash_balance = data.cash_balance
+    if data.notes is not None:
+        snapshot.notes = data.notes
+        
+    # Recalculate total
+    snapshot.total_portfolio_value = (
+        snapshot.total_stocks_value + 
+        snapshot.total_options_value + 
+        snapshot.total_bonds_value + 
+        snapshot.cash_balance
+    )
+    
+    db.commit()
+    
+    # Trigger benchmark recalculation as history changed
+    recalculate_benchmark(db)
+    
+    return {"status": "success"}
 
 @router.get("", response_model=list[MonthlySnapshotResponse])
 def get_all_snapshots(db: Session = Depends(get_db)):
@@ -99,7 +140,7 @@ def create_reconciliation_snapshot(data: SnapshotReconciliation, db: Session = D
         
         if data.sp500_price:
             from services.price_service import set_price_manually
-            set_price_manually("VOO", data.sp500_price, db, data.snapshot_date or date.today())
+            set_price_manually("VOO", data.sp500_price, db, data.snapshot_date or date.today(), source="snapshot")
 
         db_snapshot = PortfolioService.create_snapshot(
             db=db,
@@ -118,6 +159,13 @@ def delete_snapshot(snapshot_id: int, db: Session = Depends(get_db)):
     snapshot = db.query(MonthlySnapshot).filter(MonthlySnapshot.id == snapshot_id).first()
     if not snapshot:
         raise HTTPException(status_code=404, detail="Snapshot not found")
+    
+    # Clean up associated snapshot prices
+    db.query(AssetPrice).filter(
+        AssetPrice.price_date == snapshot.snapshot_date,
+        AssetPrice.source == "snapshot"
+    ).delete()
+    
     db.delete(snapshot)
     db.commit()
     recalculate_benchmark(db)

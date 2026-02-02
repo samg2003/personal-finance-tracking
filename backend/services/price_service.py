@@ -216,7 +216,7 @@ def get_prices_batch(tickers: list[str], db: Optional[Session] = None, force_ref
     return result
 
 
-def set_price_manually(ticker: str, price: float, db: Session, date_val: Optional[date] = None):
+def set_price_manually(ticker: str, price: float, db: Session, date_val: Optional[date] = None, source: str = "manual"):
     """Manually set a price in the DB cache."""
     ticker = ticker.upper()
     target_date = date_val or date.today()
@@ -229,14 +229,14 @@ def set_price_manually(ticker: str, price: float, db: Session, date_val: Optiona
         
         if existing:
             existing.price = price
-            existing.source = "manual"
+            existing.source = source
             existing.updated_at = datetime.now()
         else:
             new_price = AssetPrice(
                 ticker=ticker,
                 price_date=target_date,
                 price=price,
-                source="manual",
+                source=source,
                 updated_at=datetime.now()
             )
             db.add(new_price)

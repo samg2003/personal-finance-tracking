@@ -142,6 +142,10 @@ export async function getPriceCache(limit = 50) {
     return fetchApi(`/prices?limit=${limit}`);
 }
 
+export async function deletePrice(id) {
+    return fetchApi(`/prices/${id}`, { method: 'DELETE' });
+}
+
 // LEGACY MAPPINGS (for compatibility during migration)
 export const getStockHoldings = () => getAssets(null, 'stock');
 export const getOpenOptions = () => getAssets(null, 'option');
@@ -164,4 +168,5 @@ export const createSnapshot = (data) => {
     };
     return createReconciliationSnapshot(normalized);
 };
+export const updateSnapshot = (id, data) => fetchApi(`/snapshots/${id}`, { method: 'PUT', body: data });
 export const getBulkTemplate = () => fetchApi('/bulk/template');

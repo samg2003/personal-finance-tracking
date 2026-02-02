@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { Plus, Trash2, Calendar, TrendingUp, Save, Upload, RefreshCw, AlertTriangle } from 'lucide-react';
+import { Plus, Trash2, Calendar, TrendingUp, Save, Upload, RefreshCw, AlertTriangle, Edit } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/Card';
 import { Button } from '@/components/ui/Button';
 import { Input, Label, Textarea } from '@/components/ui/Input';
@@ -17,7 +17,98 @@ import {
     addStockTrade,
     addOptionStrategy,
     getMonthlyCashflow,
+    updateSnapshot,
 } from '@/lib/api';
+
+function EditSnapshotModal({ snapshot, isOpen, onClose, onSave }) {
+    const [formData, setFormData] = useState({
+        snapshot_date: '',
+        total_stocks_value: '',
+        total_options_value: '',
+        cash_balance: '',
+        notes: ''
+    });
+
+    useEffect(() => {
+        if (snapshot) {
+            setFormData({
+                snapshot_date: snapshot.snapshot_date,
+                total_stocks_value: snapshot.total_stocks_value,
+                total_options_value: snapshot.total_options_value,
+                cash_balance: snapshot.cash_balance,
+                notes: snapshot.notes || ''
+            });
+        }
+    }, [snapshot]);
+
+    const handleSubmit = (e) => {
+        e.preventDefault();
+        onSave({
+            ...formData,
+            total_stocks_value: parseFloat(formData.total_stocks_value),
+            total_options_value: parseFloat(formData.total_options_value),
+            cash_balance: parseFloat(formData.cash_balance)
+        });
+    };
+
+    return (
+        <Modal isOpen={isOpen} onClose={onClose} title="Edit Snapshot">
+            <form onSubmit={handleSubmit} className="space-y-4">
+                <div>
+                    <Label>Date</Label>
+                    <Input
+                        type="date"
+                        value={formData.snapshot_date}
+                        onChange={e => setFormData({ ...formData, snapshot_date: e.target.value })}
+                    />
+                </div>
+                <div className="grid grid-cols-2 gap-4">
+                    <div>
+                        <Label>Total Stocks ($)</Label>
+                        <Input
+                            type="number" step="0.01"
+                            value={formData.total_stocks_value}
+                            onChange={e => setFormData({ ...formData, total_stocks_value: e.target.value })}
+                        />
+                    </div>
+                    <div>
+                        <Label>Total Options ($)</Label>
+                        <Input
+                            type="number" step="0.01"
+                            value={formData.total_options_value}
+                            onChange={e => setFormData({ ...formData, total_options_value: e.target.value })}
+                        />
+                    </div>
+                </div>
+                <div>
+                    <Label>Cash Balance ($)</Label>
+                    <Input
+                        type="number" step="0.01"
+                        value={formData.cash_balance}
+                        onChange={e => setFormData({ ...formData, cash_balance: e.target.value })}
+                    />
+                </div>
+                <div>
+                    <Label>Notes</Label>
+                    <Textarea
+                        value={formData.notes}
+                        onChange={e => setFormData({ ...formData, notes: e.target.value })}
+                    />
+                </div>
+                <div className="flex justify-end gap-2">
+                    <Button type="button" variant="outline" onClick={onClose}>Cancel</Button>
+                    <Button type="submit">Save Changes</Button>
+                </div>
+                <div className="bg-yellow-500/10 p-3 rounded text-sm text-yellow-500 flex gap-2 items-start mt-4">
+                    <AlertTriangle className="h-4 w-4 mt-0.5" />
+                    <div>
+                        Warning: Editing totals manually creates a discrepancy with the detailed asset breakdown. Only do this to fix errors.
+                    </div>
+                </div>
+            </form>
+        </Modal>
+    );
+}
 import { formatCurrency, formatDate, formatPercent, getGainLossClass, getExpiryClass, cn } from '@/lib/utils';
 import {
     ResponsiveContainer,
@@ -41,6 +132,7 @@ export default function Snapshots() {
     const [activeTab, setActiveTab] = useState('reconcile'); // 'reconcile', 'history', 'bulk'
     const [expandedSnapshot, setExpandedSnapshot] = useState(null);
     const [cashflowData, setCashflowData] = useState([]);
+    const [editingSnapshot, setEditingSnapshot] = useState(null);
 
     // Reconciliation state
     const [reconcileData, setReconcileData] = useState(null);
@@ -168,6 +260,17 @@ export default function Snapshots() {
         if (confirm('Are you sure you want to delete this snapshot?')) {
             await deleteSnapshot(id);
             fetchData();
+        }
+    };
+
+    const handleUpdateSnapshot = async (data) => {
+        try {
+            await updateSnapshot(editingSnapshot.id, data);
+            setEditingSnapshot(null);
+            fetchData();
+        } catch (err) {
+            console.error('Failed to update snapshot:', err);
+            alert('Failed to update snapshot');
         }
     };
 
@@ -600,6 +703,14 @@ export default function Snapshots() {
                                                     <Button
                                                         variant="ghost"
                                                         size="icon"
+                                                        onClick={() => setEditingSnapshot(snapshot)}
+                                                        className="text-muted-foreground hover:text-primary"
+                                                    >
+                                                        <Edit className="h-4 w-4" />
+                                                    </Button>
+                                                    <Button
+                                                        variant="ghost"
+                                                        size="icon"
                                                         onClick={() => handleDelete(snapshot.id)}
                                                         className="text-muted-foreground hover:text-destructive"
                                                     >
@@ -745,6 +856,13 @@ export default function Snapshots() {
                 onClose={() => setShowTradeForm(false)}
                 onSubmitStock={handleAddStockTrade}
                 onSubmitOption={handleAddOptionStrategy}
+            />
+
+            <EditSnapshotModal
+                isOpen={!!editingSnapshot}
+                snapshot={editingSnapshot}
+                onClose={() => setEditingSnapshot(null)}
+                onSave={handleUpdateSnapshot}
             />
         </div >
     );

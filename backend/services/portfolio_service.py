@@ -334,6 +334,15 @@ class PortfolioService:
             raise Exception(f"Cannot delete trade: Snapshot exists on or after {trade.trade_date}")
             
         asset = trade.asset
+        
+        # Remove cached price for this trade date if exists
+        # This keeps the price history clean if the trade established a price point
+        db.query(AssetPrice).filter(
+            AssetPrice.ticker == asset.ticker,
+            AssetPrice.price_date == trade.trade_date,
+            AssetPrice.asset_id == asset.id
+        ).delete()
+        
         db.delete(trade)
         db.flush()
         

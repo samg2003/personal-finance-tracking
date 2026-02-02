@@ -2,8 +2,8 @@ import { useState, useEffect } from 'react';
 import { Card, CardHeader, CardTitle, CardContent, CardDescription } from '@/components/ui/Card';
 import { Button } from '@/components/ui/Button';
 import { Input, Label } from '@/components/ui/Input';
-import { Save, AlertCircle, DollarSign } from 'lucide-react';
-import { updateSetting, setManualPrice, getPriceCache } from '@/lib/api';
+import { Save, AlertCircle, DollarSign, Trash2 } from 'lucide-react';
+import { updateSetting, setManualPrice, getPriceCache, deletePrice } from '@/lib/api';
 
 function PriceDataManager() {
     const [activeTab, setActiveTab] = useState('manual');
@@ -55,6 +55,16 @@ function PriceDataManager() {
             setMessage({ type: 'error', text: 'Failed to set price' });
         } finally {
             setLoading(false);
+        }
+    };
+
+    const handleDelete = async (id) => {
+        if (!confirm('Are you sure you want to delete this price record?')) return;
+        try {
+            await deletePrice(id);
+            loadCache(); // Refresh
+        } catch (err) {
+            console.error("Failed to delete price", err);
         }
     };
 
@@ -147,7 +157,9 @@ function PriceDataManager() {
                                         <th className="p-2 font-medium">Price</th>
                                         <th className="p-2 font-medium">Date</th>
                                         <th className="p-2 font-medium">Source</th>
+                                        <th className="p-2 font-medium">Source</th>
                                         <th className="p-2 font-medium">Updated</th>
+                                        <th className="p-2 font-medium">Actions</th>
                                     </tr>
                                 </thead>
                                 <tbody>
@@ -171,6 +183,11 @@ function PriceDataManager() {
                                                 </span>
                                             </td>
                                             <td className="p-2 text-muted-foreground text-xs">{new Date(p.updated_at).toLocaleDateString()}</td>
+                                            <td className="p-2">
+                                                <Button variant="ghost" size="icon" className="h-6 w-6 text-destructive hover:text-destructive/80" onClick={() => handleDelete(p.id)}>
+                                                    <Trash2 className="h-3 w-3" />
+                                                </Button>
+                                            </td>
                                         </tr>
                                     ))}
                                     {prices.length === 0 && !loadingCache && (
