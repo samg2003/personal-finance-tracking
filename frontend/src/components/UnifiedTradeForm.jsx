@@ -117,13 +117,14 @@ export function UnifiedTradeForm({ isOpen, onClose, onSubmitStock, onSubmitOptio
         const { name, value } = e.target;
 
         if (name === 'holding_id') {
-            const holding = holdings.find(h => h.id === parseInt(value));
+            // Find in stocks or options
+            const holding = holdings.find(h => h.id === parseInt(value)) || openOptions.find(o => o.id === parseInt(value));
             if (holding) {
                 setSellData(prev => ({
                     ...prev,
                     holding_id: value,
                     ticker: holding.ticker,
-                    max_shares: holding.shares,
+                    max_shares: holding.quantity || holding.shares,
                     shares: '', // Reset shares
                     total_value: '',
                 }));
@@ -180,12 +181,16 @@ export function UnifiedTradeForm({ isOpen, onClose, onSubmitStock, onSubmitOptio
                 trade_date: buyData.trade_date,
             });
         } else if (tradeType === 'sell') {
+            // Determine if it's a stock or option based on holding_id
+            const isOption = openOptions.some(o => o.id === parseInt(sellData.holding_id));
             onSubmitStock({
                 ticker: sellData.ticker.toUpperCase(),
                 action: 'sell',
                 shares: parseFloat(sellData.shares),
                 price_per_share: parseFloat(sellData.price_per_share),
                 trade_date: sellData.trade_date,
+                asset_type: isOption ? 'option' : 'stock',
+                asset_id: parseInt(sellData.holding_id)
             });
         } else {
             const basePayload = {
@@ -194,6 +199,7 @@ export function UnifiedTradeForm({ isOpen, onClose, onSubmitStock, onSubmitOptio
                 expiration_date: optionData.expiration_date,
                 quantity: parseInt(optionData.quantity),
                 premium_paid: parseFloat(optionData.premium_paid),
+                underlying_price: optionData.underlying_price_at_entry ? parseFloat(optionData.underlying_price_at_entry) : null,
                 underlying_price_at_entry: optionData.underlying_price_at_entry ? parseFloat(optionData.underlying_price_at_entry) : null,
                 entry_date: optionData.entry_date,
                 notes: optionData.notes || null,
@@ -374,7 +380,7 @@ export function UnifiedTradeForm({ isOpen, onClose, onSubmitStock, onSubmitOptio
                     <>
                         {loadingHoldings ? (
                             <div className="text-center py-4 text-muted-foreground">Loading holdings...</div>
-                        ) : holdings.length === 0 ? (
+                        ) : (holdings.length === 0 && openOptions.length === 0) ? (
                             <div className="text-center py-4 text-muted-foreground">No positions to sell</div>
                         ) : (
                             <>
@@ -382,11 +388,24 @@ export function UnifiedTradeForm({ isOpen, onClose, onSubmitStock, onSubmitOptio
                                     <Label>Select Position to Sell</Label>
                                     <Select name="holding_id" value={sellData.holding_id} onChange={handleSellChange} required>
                                         <option value="">-- Select a position --</option>
-                                        {holdings.map(h => (
-                                            <option key={h.id} value={h.id}>
-                                                {h.ticker} - {h.shares.toFixed(3)} shares @ {formatCurrency(h.avg_cost_basis)}
-                                            </option>
-                                        ))}
+                                        {holdings.length > 0 && (
+                                            <optgroup label="Stocks">
+                                                {holdings.map(h => (
+                                                    <option key={h.id} value={h.id}>
+                                                        {h.ticker} - {(h.quantity || 0).toFixed(3)} shares
+                                                    </option>
+                                                ))}
+                                            </optgroup>
+                                        )}
+                                        {openOptions.length > 0 && (
+                                            <optgroup label="Options">
+                                                {openOptions.map(o => (
+                                                    <option key={o.id} value={o.id}>
+                                                        {o.display_name || o.ticker} (x{o.quantity})
+                                                    </option>
+                                                ))}
+                                            </optgroup>
+                                        )}
                                     </Select>
                                 </div>
                                 {sellData.ticker && (

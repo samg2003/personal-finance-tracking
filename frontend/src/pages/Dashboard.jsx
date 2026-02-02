@@ -22,7 +22,7 @@ import {
     addOptionStrategy,
     getRecentTrades
 } from '@/lib/api';
-import { formatCurrency, formatPercent, formatDate, getGainLossClass } from '@/lib/utils';
+import { formatCurrency, formatPercent, formatDate, getGainLossClass, cn } from '@/lib/utils';
 import {
     ResponsiveContainer,
     AreaChart,
@@ -139,13 +139,27 @@ export default function Dashboard() {
 
             {/* Summary Cards */}
             <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
-                <Card className="glass">
+                <Card className={cn(
+                    "glass border-l-4",
+                    summary?.total_value > (benchmark?.data_points?.[benchmark.data_points.length - 1]?.cumulative_deposit || 0)
+                        ? "border-l-emerald-500"
+                        : "border-l-orange-500"
+                )}>
                     <CardHeader className="flex flex-row items-center justify-between pb-2">
-                        <CardTitle className="text-sm font-medium text-muted-foreground">Total Value</CardTitle>
-                        <DollarSign className="h-4 w-4 text-muted-foreground" />
+                        <CardTitle className="text-sm font-medium text-muted-foreground">Portfolio Value</CardTitle>
+                        <DollarSign className="h-4 w-4 text-primary" />
                     </CardHeader>
                     <CardContent>
                         <div className="text-2xl font-bold">{formatCurrency(summary?.total_value || 0)}</div>
+                        <div className="flex items-center gap-2 mt-1">
+                            <span className="text-xs text-muted-foreground">Basis: {formatCurrency(benchmark?.data_points?.length > 0 ? benchmark.data_points[benchmark.data_points.length - 1].cumulative_deposit : 0)}</span>
+                            {summary?.total_value && benchmark?.data_points?.length > 0 && (
+                                <Badge variant={summary.total_value > benchmark.data_points[benchmark.data_points.length - 1].cumulative_deposit ? "success" : "warning"} className="text-[10px] px-1 py-0 h-4">
+                                    {summary.total_value > benchmark.data_points[benchmark.data_points.length - 1].cumulative_deposit ? '+' : ''}
+                                    {(((summary.total_value / benchmark.data_points[benchmark.data_points.length - 1].cumulative_deposit) - 1) * 100).toFixed(1)}%
+                                </Badge>
+                            )}
+                        </div>
                     </CardContent>
                 </Card>
 
@@ -184,18 +198,6 @@ export default function Dashboard() {
                     </CardContent>
                 </Card>
 
-                <Card className="glass border-primary/20">
-                    <CardHeader className="flex flex-row items-center justify-between pb-2">
-                        <CardTitle className="text-sm font-medium text-muted-foreground">Net Contributions</CardTitle>
-                        <DollarSign className="h-4 w-4 text-orange-400" />
-                    </CardHeader>
-                    <CardContent>
-                        <div className="text-2xl font-bold">
-                            {formatCurrency(benchmark?.data_points?.length > 0 ? benchmark.data_points[benchmark.data_points.length - 1].cumulative_deposit : 0)}
-                        </div>
-                        <p className="text-xs text-muted-foreground">Total invested capital</p>
-                    </CardContent>
-                </Card>
             </div>
 
             {/* Charts Row */}
@@ -357,10 +359,15 @@ export default function Dashboard() {
                                             <Badge variant={trade.action === 'buy' ? 'success' : 'destructive'}>
                                                 {trade.action.toUpperCase()}
                                             </Badge>
-                                            <span className="font-medium">{trade.ticker}</span>
+                                            <div className="flex flex-col">
+                                                <span className="font-medium">{trade.display_name || trade.ticker}</span>
+                                                {trade.display_name && trade.display_name !== trade.ticker && (
+                                                    <span className="text-[10px] text-muted-foreground uppercase">{trade.ticker}</span>
+                                                )}
+                                            </div>
                                         </div>
                                         <div className="text-right">
-                                            <div className="font-medium">{trade.shares} @ {formatCurrency(trade.price_per_share)}</div>
+                                            <div className="font-medium">{trade.quantity} @ {formatCurrency(trade.price_per_unit)}</div>
                                             <div className="text-sm text-muted-foreground">{formatDate(trade.trade_date)}</div>
                                         </div>
                                     </div>

@@ -36,57 +36,58 @@ class TradeAction(str, enum.Enum):
     SELL = "sell"
 
 
-# ============ MODELS ============
-
-class StockHolding(Base):
-    """Current stock holdings aggregated by ticker."""
-    __tablename__ = "stock_holdings"
-    
-    id = Column(Integer, primary_key=True, index=True)
-    ticker = Column(String(10), unique=True, nullable=False, index=True)
-    shares = Column(Float, default=0)
-    avg_cost_basis = Column(Float, default=0)
-    first_purchase_date = Column(Date)
-    
-    trades = relationship("StockTrade", back_populates="holding")
+class AssetType(str, enum.Enum):
+    STOCK = "stock"
+    OPTION = "option"
 
 
-class StockTrade(Base):
-    """Individual stock buy/sell transactions."""
-    __tablename__ = "stock_trades"
-    
-    id = Column(Integer, primary_key=True, index=True)
-    holding_id = Column(Integer, ForeignKey("stock_holdings.id"), nullable=False)
-    trade_date = Column(Date, nullable=False, default=date.today)
-    action = Column(SQLEnum(TradeAction), nullable=False)
-    shares = Column(Float, nullable=False)
-    price_per_share = Column(Float, nullable=False)
-    total_amount = Column(Float, nullable=False)
-    notes = Column(Text)
-    
-    holding = relationship("StockHolding", back_populates="trades")
+class AssetStatus(str, enum.Enum):
+    OPEN = "open"
+    CLOSED = "closed"
 
 
-class OptionStrategy(Base):
-    """
-    Options strategies tracked at the strategy level (not individual legs).
-    Strategy-specific details stored in strategy_details JSON field.
-    """
-    __tablename__ = "option_strategies"
+# ============ NEW UNIFIED MODELS ============
+
+class Asset(Base):
+    """Unified asset representation (Shares, Strategy, etc)."""
+    __tablename__ = "assets"
     
     id = Column(Integer, primary_key=True, index=True)
     ticker = Column(String(10), nullable=False, index=True)
-    strategy_type = Column(SQLEnum(StrategyType), nullable=False)
-    expiration_date = Column(Date, nullable=False)
-    quantity = Column(Integer, nullable=False, default=1)
-    premium_paid = Column(Float, nullable=False)
-    underlying_price_at_entry = Column(Float)
-    strategy_details = Column(JSON, nullable=False)
-    entry_date = Column(Date, nullable=False, default=date.today)
-    closed_date = Column(Date)
-    close_premium = Column(Float)
-    status = Column(SQLEnum(StrategyStatus), default=StrategyStatus.OPEN)
+    asset_type = Column(SQLEnum(AssetType), nullable=False)
+    status = Column(SQLEnum(AssetStatus), default=AssetStatus.OPEN, index=True)
+    
+    # Quantitative
+    quantity = Column(Float, default=0)
+    avg_cost_basis = Column(Float, default=0)
+    
+    # Metadata for options (strikes, expiration, etc.)
+    # For stocks, might be empty or store company name
+    metadata_json = Column(JSON, default={})
+    display_name = Column(String(100))
+    
+    # Relationship to underlying asset (e.g. Option -> Stock)
+    underlying_asset_id = Column(Integer, ForeignKey("assets.id"), nullable=True)
+    underlying_asset = relationship("Asset", remote_side=[id], backref="derivatives")
+    
+    trades = relationship("Trade", back_populates="asset", cascade="all, delete-orphan")
+
+class Trade(Base):
+    """Unified ledger for all transactions."""
+    __tablename__ = "trades"
+    
+    id = Column(Integer, primary_key=True, index=True)
+    asset_id = Column(Integer, ForeignKey("assets.id"), nullable=False)
+    trade_date = Column(Date, nullable=False, default=date.today)
+    action = Column(SQLEnum(TradeAction), nullable=False)
+    quantity = Column(Float, nullable=False)
+    price_per_unit = Column(Float, nullable=False)
+    total_amount = Column(Float, nullable=False) # Cash impact
+    underlying_price = Column(Float) # Underlying price at time of trade
     notes = Column(Text)
+    
+    asset = relationship("Asset", back_populates="trades")
+
 
 
 class MonthlySnapshot(Base):
@@ -147,14 +148,13 @@ class AssetPrice(Base):
     price = Column(Float, nullable=False)
     source = Column(String(20), default="yfinance")  # yfinance, manual, snapshot
     snapshot_id = Column(Integer, ForeignKey("monthly_snapshots.id"), nullable=True)
+    asset_id = Column(Integer, ForeignKey("assets.id"), nullable=True)
     updated_at = Column(Date, default=date.today)
     
-    # Ensure one price per ticker per day
-    # We use UniqueConstraint in table args, but for simplicity in SQLite just index
-    # Actually UniqueConstraint is better
+    # Ensure one price per ticker per day (for stocks) or per asset per day (for options)
     from sqlalchemy import UniqueConstraint
     __table_args__ = (
-        UniqueConstraint('ticker', 'price_date', name='uix_ticker_date'),
+        UniqueConstraint('ticker', 'price_date', 'asset_id', name='uix_ticker_date_asset'),
     )
 
 

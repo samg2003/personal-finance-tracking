@@ -16,6 +16,8 @@ class ManualPriceRequest(BaseModel):
 class AssetPriceResponse(BaseModel):
     id: int
     ticker: str
+    asset_id: Optional[int] = None
+    display_name: Optional[str] = None
     price: float
     price_date: date
     source: str
@@ -27,8 +29,23 @@ class AssetPriceResponse(BaseModel):
 @router.get("", response_model=List[AssetPriceResponse])
 def get_price_cache(limit: int = 50, db: Session = Depends(get_db)):
     """Get recent price cache entries."""
+    from database import Asset
     prices = db.query(AssetPrice).order_by(AssetPrice.updated_at.desc()).limit(limit).all()
-    return prices
+    
+    result = []
+    for p in prices:
+        # If asset_id is present, get display_name
+        d_name = None
+        if p.asset_id:
+            asset = db.query(Asset).filter(Asset.id == p.asset_id).first()
+            if asset:
+                d_name = asset.display_name
+        
+        resp = AssetPriceResponse.from_orm(p)
+        resp.display_name = d_name
+        result.append(resp)
+        
+    return result
 
 @router.post("/manual")
 def set_manual_price(data: ManualPriceRequest, db: Session = Depends(get_db)):

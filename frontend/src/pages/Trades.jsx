@@ -1,14 +1,15 @@
+
 import { useState, useEffect } from 'react';
-import { Plus, Trash2, ArrowUpRight, ArrowDownRight } from 'lucide-react';
+import { Plus, Trash2, ArrowUpRight, ArrowDownRight, Briefcase, History } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/Card';
 import { Button } from '@/components/ui/Button';
 import { Badge } from '@/components/ui/Badge';
 import { UnifiedTradeForm } from '@/components/UnifiedTradeForm';
-import { getStockHoldings, getRecentTrades, addStockTrade, addOptionStrategy, deleteTrade } from '@/lib/api';
+import { getAssets, getRecentTrades, addUnifiedTrade } from '@/lib/api';
 import { formatCurrency, formatPercent, formatDate, getGainLossClass } from '@/lib/utils';
 
 export default function Trades() {
-    const [holdings, setHoldings] = useState([]);
+    const [assets, setAssets] = useState([]);
     const [trades, setTrades] = useState([]);
     const [loading, setLoading] = useState(true);
     const [showTradeForm, setShowTradeForm] = useState(false);
@@ -16,20 +17,15 @@ export default function Trades() {
     const fetchData = async () => {
         try {
             setLoading(true);
-            // Load structure first (fast, DB only)
-            const [holdingsData, tradesData] = await Promise.all([
-                getStockHoldings(false), // No live prices
+            const [assetsData, tradesData] = await Promise.all([
+                getAssets(),
                 getRecentTrades(50),
             ]);
-            setHoldings(holdingsData);
+            setAssets(assetsData);
             setTrades(tradesData);
-            setLoading(false); // Unblock UI immediately
-
-            // Fetch live prices in background
-            const holdingsWithPrices = await getStockHoldings(true);
-            setHoldings(holdingsWithPrices);
         } catch (err) {
             console.error('Failed to fetch trades:', err);
+        } finally {
             setLoading(false);
         }
     };
@@ -38,25 +34,30 @@ export default function Trades() {
         fetchData();
     }, []);
 
-    const handleAddStockTrade = async (trade) => {
-        await addStockTrade(trade);
+    const handleAddTrade = async (tradeData) => {
+        await addUnifiedTrade(tradeData);
         fetchData();
     };
 
-    const handleAddOptionStrategy = async (strategy) => {
-        await addOptionStrategy(strategy);
-        fetchData();
-    };
-
-    const handleDeleteTrade = async (tradeId) => {
-        if (confirm('Are you sure you want to delete this trade?')) {
-            await deleteTrade(tradeId);
+    const handleDeleteTrade = async (id) => {
+        if (!confirm('Are you sure you want to delete this trade?')) return;
+        try {
+            const response = await fetch(`/api/assets/trades/${id}`, { method: 'DELETE' });
+            if (!response.ok) {
+                const err = await response.json();
+                alert(err.detail || 'Failed to delete trade');
+                return;
+            }
             fetchData();
+        } catch (err) {
+            console.error('Delete failed:', err);
+            alert('An error occurred');
         }
     };
 
-    const totalValue = holdings.reduce((sum, h) => sum + (h.current_value || 0), 0);
-    const totalGainLoss = holdings.reduce((sum, h) => sum + (h.gain_loss || 0), 0);
+    const totalValue = assets.reduce((sum, a) => sum + (a.current_value || 0), 0);
+    const stocksOnly = assets.filter(a => a.type === 'stock');
+    const optionsOnly = assets.filter(a => a.type === 'option');
 
     if (loading) {
         return <div className="text-muted-foreground text-center py-8">Loading...</div>;
@@ -64,145 +65,130 @@ export default function Trades() {
 
     return (
         <div className="space-y-6">
-            {/* Header */}
             <div className="flex items-center justify-between">
                 <div>
-                    <h1 className="text-3xl font-bold">Trades</h1>
-                    <p className="text-muted-foreground mt-1">Add stocks or options trades</p>
+                    <h1 className="text-3xl font-bold">Unified Portfolio</h1>
+                    <p className="text-muted-foreground mt-1">Manage all stocks and options in one place</p>
                 </div>
                 <Button onClick={() => setShowTradeForm(true)}>
                     <Plus className="h-4 w-4 mr-2" />
-                    Add Trade
+                    New Trade
                 </Button>
             </div>
 
-            {/* Summary */}
             <div className="grid gap-4 md:grid-cols-3">
                 <Card className="glass">
                     <CardContent className="pt-6">
-                        <div className="text-sm text-muted-foreground">Total Stock Value</div>
+                        <div className="text-sm text-muted-foreground">Total Portfolio Value</div>
                         <div className="text-2xl font-bold">{formatCurrency(totalValue)}</div>
                     </CardContent>
                 </Card>
                 <Card className="glass">
                     <CardContent className="pt-6">
-                        <div className="text-sm text-muted-foreground">Total Gain/Loss</div>
-                        <div className={`text-2xl font-bold ${getGainLossClass(totalGainLoss)}`}>
-                            {formatCurrency(totalGainLoss)}
-                        </div>
+                        <div className="text-sm text-muted-foreground">Open Stocks</div>
+                        <div className="text-2xl font-bold">{stocksOnly.length}</div>
                     </CardContent>
                 </Card>
                 <Card className="glass">
                     <CardContent className="pt-6">
-                        <div className="text-sm text-muted-foreground">Positions</div>
-                        <div className="text-2xl font-bold">{holdings.length}</div>
+                        <div className="text-sm text-muted-foreground">Open Options</div>
+                        <div className="text-2xl font-bold">{optionsOnly.length}</div>
                     </CardContent>
                 </Card>
             </div>
 
-            {/* Holdings Table */}
             <Card className="glass">
                 <CardHeader>
-                    <CardTitle>Current Stock Holdings</CardTitle>
+                    <CardTitle className="flex items-center gap-2">
+                        <Briefcase className="h-5 w-5 text-blue-400" />
+                        Current Open Positions
+                    </CardTitle>
                 </CardHeader>
                 <CardContent>
-                    {holdings.length > 0 ? (
-                        <div className="overflow-x-auto">
-                            <table className="w-full">
-                                <thead>
-                                    <tr className="border-b border-border text-left">
-                                        <th className="pb-3 font-medium text-muted-foreground">Ticker</th>
-                                        <th className="pb-3 font-medium text-muted-foreground">Shares</th>
-                                        <th className="pb-3 font-medium text-muted-foreground">Avg Cost</th>
-                                        <th className="pb-3 font-medium text-muted-foreground">Current Price</th>
-                                        <th className="pb-3 font-medium text-muted-foreground">Value</th>
-                                        <th className="pb-3 font-medium text-muted-foreground">Gain/Loss</th>
+                    <div className="overflow-x-auto">
+                        <table className="w-full">
+                            <thead>
+                                <tr className="border-b border-border text-left">
+                                    <th className="pb-3 font-medium text-muted-foreground">Asset</th>
+                                    <th className="pb-3 font-medium text-muted-foreground">Type</th>
+                                    <th className="pb-3 font-medium text-muted-foreground">Quantity</th>
+                                    <th className="pb-3 font-medium text-muted-foreground">Avg Cost</th>
+                                    <th className="pb-3 font-medium text-muted-foreground">Current Price</th>
+                                    <th className="pb-3 font-medium text-muted-foreground text-right">Value</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {assets.map((asset) => (
+                                    <tr key={asset.id} className="border-b border-border/50 hover:bg-muted/20 transition-colors">
+                                        <td className="py-3">
+                                            <div className="font-semibold">{asset.ticker}</div>
+                                            <div className="text-xs text-muted-foreground">{asset.display_name}</div>
+                                        </td>
+                                        <td className="py-3">
+                                            <Badge variant="outline" className="capitalize">{asset.type}</Badge>
+                                        </td>
+                                        <td className="py-3">{asset.quantity}</td>
+                                        <td className="py-3">{formatCurrency(asset.avg_cost_basis)}</td>
+                                        <td className="py-3">{formatCurrency(asset.current_price)}</td>
+                                        <td className="py-3 font-bold text-right">{formatCurrency(asset.current_value)}</td>
                                     </tr>
-                                </thead>
-                                <tbody>
-                                    {holdings.map((holding) => (
-                                        <tr key={holding.id} className="border-b border-border/50">
-                                            <td className="py-3 font-semibold">{holding.ticker}</td>
-                                            <td className="py-3">{holding.shares.toFixed(3)}</td>
-                                            <td className="py-3">{formatCurrency(holding.avg_cost_basis)}</td>
-                                            <td className="py-3">{formatCurrency(holding.current_price)}</td>
-                                            <td className="py-3 font-medium">{formatCurrency(holding.current_value)}</td>
-                                            <td className="py-3">
-                                                <div className={`flex items-center gap-1 ${getGainLossClass(holding.gain_loss)}`}>
-                                                    {holding.gain_loss > 0 ? (
-                                                        <ArrowUpRight className="h-4 w-4" />
-                                                    ) : holding.gain_loss < 0 ? (
-                                                        <ArrowDownRight className="h-4 w-4" />
-                                                    ) : null}
-                                                    <span>{formatCurrency(holding.gain_loss)}</span>
-                                                    <span className="text-sm">({formatPercent(holding.gain_loss_percent)})</span>
-                                                </div>
-                                            </td>
-                                        </tr>
-                                    ))}
-                                </tbody>
-                            </table>
-                        </div>
-                    ) : (
-                        <div className="text-center py-8 text-muted-foreground">
-                            No stock holdings yet. Add your first trade to get started.
-                        </div>
-                    )}
+                                ))}
+                            </tbody>
+                        </table>
+                    </div>
                 </CardContent>
             </Card>
 
-            {/* Trade History */}
             <Card className="glass">
                 <CardHeader>
-                    <CardTitle>Recent Stock Trades</CardTitle>
+                    <CardTitle className="flex items-center gap-2">
+                        <History className="h-5 w-5 text-purple-400" />
+                        Recent Unified Trades
+                    </CardTitle>
                 </CardHeader>
                 <CardContent>
-                    {trades.length > 0 ? (
-                        <div className="space-y-2">
-                            {trades.map((trade) => (
-                                <div
-                                    key={trade.id}
-                                    className="flex items-center justify-between p-3 rounded-lg bg-muted/30 hover:bg-muted/50 transition-colors"
-                                >
-                                    <div className="flex items-center gap-4">
-                                        <Badge variant={trade.action === 'buy' ? 'success' : 'destructive'}>
-                                            {trade.action.toUpperCase()}
-                                        </Badge>
-                                        <span className="font-medium">{trade.ticker}</span>
-                                        <span className="text-muted-foreground">
-                                            {trade.shares} shares @ {formatCurrency(trade.price_per_share)}
-                                        </span>
+                    <div className="space-y-2">
+                        {trades.map((trade) => (
+                            <div key={trade.id} className="flex items-center justify-between p-3 rounded-lg bg-muted/30 hover:bg-muted/50 transition-colors group">
+                                <div className="flex items-center gap-4">
+                                    <Badge variant={trade.action === 'buy' ? 'success' : 'destructive'}>
+                                        {trade.action.toUpperCase()}
+                                    </Badge>
+                                    <div>
+                                        <div className="font-medium">{trade.ticker} <span className="text-xs font-normal text-muted-foreground">({trade.type})</span></div>
+                                        <div className="text-xs text-muted-foreground">{trade.display_name}</div>
                                     </div>
-                                    <div className="flex items-center gap-4">
-                                        <div className="text-right">
-                                            <div className="font-medium">{formatCurrency(trade.total_amount)}</div>
-                                            <div className="text-sm text-muted-foreground">{formatDate(trade.trade_date)}</div>
-                                        </div>
+                                    <div className="text-sm text-muted-foreground">
+                                        {trade.quantity} @ {formatCurrency(trade.price_per_unit)}
+                                    </div>
+                                </div>
+                                <div className="flex items-center gap-4">
+                                    <div className="text-right">
+                                        <div className="font-medium">{formatCurrency(trade.total_amount)}</div>
+                                        <div className="text-xs text-muted-foreground">{formatDate(trade.trade_date)}</div>
+                                    </div>
+                                    {trade.can_delete && (
                                         <Button
                                             variant="ghost"
-                                            size="icon"
+                                            size="sm"
+                                            className="opacity-0 group-hover:opacity-100 text-destructive hover:bg-destructive/10 transition-all"
                                             onClick={() => handleDeleteTrade(trade.id)}
-                                            className="text-muted-foreground hover:text-destructive"
                                         >
                                             <Trash2 className="h-4 w-4" />
                                         </Button>
-                                    </div>
+                                    )}
                                 </div>
-                            ))}
-                        </div>
-                    ) : (
-                        <div className="text-center py-8 text-muted-foreground">
-                            No trades recorded yet.
-                        </div>
-                    )}
+                            </div>
+                        ))}
+                    </div>
                 </CardContent>
             </Card>
 
             <UnifiedTradeForm
                 isOpen={showTradeForm}
                 onClose={() => setShowTradeForm(false)}
-                onSubmitStock={handleAddStockTrade}
-                onSubmitOption={handleAddOptionStrategy}
+                onSubmitStock={(data) => handleAddTrade({ ...data, asset_type: 'stock' })}
+                onSubmitOption={(data) => handleAddTrade({ ...data, asset_type: 'option' })}
             />
         </div>
     );

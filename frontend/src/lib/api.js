@@ -1,6 +1,5 @@
 /**
  * API client for backend communication.
- * All API calls go through /api proxy which forwards to FastAPI backend.
  */
 
 const API_BASE = '/api';
@@ -16,7 +15,7 @@ async function fetchApi(endpoint, options = {}) {
         ...options,
     };
 
-    if (config.body && typeof config.body === 'object') {
+    if (config.body && typeof config.body === 'object' && !(config.body instanceof FormData)) {
         config.body = JSON.stringify(config.body);
     }
 
@@ -44,73 +43,29 @@ export async function getExpiringAlerts() {
     return fetchApi('/dashboard/expiring');
 }
 
-// ============ STOCKS ============
+// ============ ASSETS (NEW UNIFIED) ============
 
-export async function getStockHoldings(includePrices = true) {
-    return fetchApi(`/stocks?include_prices=${includePrices}`);
+export async function getAssets(ticker, assetType) {
+    let params = [];
+    if (ticker) params.push(`ticker=${ticker}`);
+    if (assetType) params.push(`asset_type=${assetType}`);
+    const query = params.length ? `?${params.join('&')}` : '';
+    return fetchApi(`/assets${query}`);
 }
 
-export async function addStockTrade(trade) {
-    return fetchApi('/stocks/trade', {
+export async function addUnifiedTrade(tradeData) {
+    return fetchApi('/assets/trade', {
         method: 'POST',
-        body: trade,
+        body: tradeData,
     });
 }
 
-export async function getTradeHistory(ticker) {
-    return fetchApi(`/stocks/${ticker}/history`);
+export async function getAssetHistory(assetId) {
+    return fetchApi(`/assets/${assetId}/history`);
 }
 
 export async function getRecentTrades(limit = 20) {
-    return fetchApi(`/stocks/trades/recent?limit=${limit}`);
-}
-
-export async function deleteTrade(tradeId) {
-    return fetchApi(`/stocks/trade/${tradeId}`, { method: 'DELETE' });
-}
-
-// ============ OPTIONS ============
-
-export async function getOpenOptions() {
-    return fetchApi('/options/open');
-}
-
-export async function getAllOptions(status, ticker) {
-    let params = [];
-    if (status) params.push(`status=${status}`);
-    if (ticker) params.push(`ticker=${ticker}`);
-    const query = params.length ? `?${params.join('&')}` : '';
-    return fetchApi(`/options${query}`);
-}
-
-export async function getExpiringOptions(days = 90) {
-    return fetchApi(`/options/expiring?days=${days}`);
-}
-
-export async function getOptionsExposure() {
-    return fetchApi('/options/exposure');
-}
-
-export async function getTickerExposure(ticker) {
-    return fetchApi(`/options/exposure/${ticker}`);
-}
-
-export async function addOptionStrategy(strategy) {
-    return fetchApi('/options', {
-        method: 'POST',
-        body: strategy,
-    });
-}
-
-export async function closeOptionStrategy(strategyId, closeData) {
-    return fetchApi(`/options/${strategyId}/close`, {
-        method: 'PUT',
-        body: closeData,
-    });
-}
-
-export async function deleteOptionStrategy(strategyId) {
-    return fetchApi(`/options/${strategyId}`, { method: 'DELETE' });
+    return fetchApi(`/assets/trades/recent?limit=${limit}`);
 }
 
 // ============ SNAPSHOTS ============
@@ -119,25 +74,14 @@ export async function getAllSnapshots() {
     return fetchApi('/snapshots');
 }
 
-export async function getLatestSnapshot() {
-    return fetchApi('/snapshots/latest');
+export async function getReconciliationData() {
+    return fetchApi('/snapshots/reconciliation-data');
 }
 
-export async function getPrefilledSnapshot() {
-    return fetchApi('/snapshots/prefill');
-}
-
-export async function createSnapshot(snapshot) {
-    return fetchApi('/snapshots', {
+export async function createReconciliationSnapshot(data) {
+    return fetchApi('/snapshots/reconcile', {
         method: 'POST',
-        body: snapshot,
-    });
-}
-
-export async function updateSnapshot(snapshotId, snapshot) {
-    return fetchApi(`/snapshots/${snapshotId}`, {
-        method: 'PUT',
-        body: snapshot,
+        body: data,
     });
 }
 
@@ -155,39 +99,14 @@ export async function recalculateBenchmark() {
     return fetchApi('/benchmark/recalculate', { method: 'POST' });
 }
 
-export async function getBenchmarkStartDate() {
-    return fetchApi('/benchmark/start-date');
+export async function getSettings() {
+    return fetchApi('/settings');
 }
 
-export async function setBenchmarkStartDate(startDate) {
-    return fetchApi(`/benchmark/start-date?start_date=${startDate}`, { method: 'PUT' });
-}
-
-// ============ RECONCILIATION & BULK ============
-
-export async function getReconciliationData(forceRefresh = false, skipPrices = false) {
-    const params = new URLSearchParams();
-    if (forceRefresh) params.append('force_refresh', 'true');
-    if (skipPrices) params.append('skip_prices', 'true');
-    const query = params.toString() ? `?${params.toString()}` : '';
-    return fetchApi(`/snapshots/reconciliation-data${query}`);
-}
-
-export async function createReconciliationSnapshot(data) {
-    return fetchApi('/snapshots/reconcile', {
+export async function updateSetting(key, value) {
+    return fetchApi('/settings', {
         method: 'POST',
-        body: data,
-    });
-}
-
-export async function getBulkTemplate() {
-    return fetchApi('/bulk/template');
-}
-
-export async function bulkImportPortfolio(data) {
-    return fetchApi('/bulk/import', {
-        method: 'POST',
-        body: data,
+        body: { key, value },
     });
 }
 
@@ -201,18 +120,16 @@ export async function getMonthlyCashflow() {
     return fetchApi('/exposure/cashflow/monthly');
 }
 
-// ============ SETTINGS ============
+// ============ BULK ============
 
-export async function getSettings() {
-    return fetchApi('/settings');
-}
-
-export async function updateSetting(key, value) {
-    return fetchApi('/settings', {
+export async function bulkImportPortfolio(data) {
+    return fetchApi('/bulk/import', {
         method: 'POST',
-        body: JSON.stringify({ key, value }),
+        body: data,
     });
 }
+
+// ============ PRICES ============
 
 export async function setManualPrice(ticker, price, price_date = null) {
     return fetchApi('/prices/manual', {
@@ -225,3 +142,26 @@ export async function getPriceCache(limit = 50) {
     return fetchApi(`/prices?limit=${limit}`);
 }
 
+// LEGACY MAPPINGS (for compatibility during migration)
+export const getStockHoldings = () => getAssets(null, 'stock');
+export const getOpenOptions = () => getAssets(null, 'option');
+export const addStockTrade = (trade) => addUnifiedTrade({ ...trade, asset_type: 'stock' });
+export const addOptionStrategy = (strategy) => addUnifiedTrade({ ...strategy, asset_type: 'option' });
+export const closeOptionStrategy = (id, data) => fetchApi(`/assets/${id}/close`, { method: 'PUT', body: data });
+export const deleteOptionStrategy = (id) => fetchApi(`/assets/${id}`, { method: 'DELETE' });
+export const deleteTrade = (id) => fetchApi(`/assets/trades/${id}`, { method: 'DELETE' });
+export const getOptionsExposure = () => fetchApi('/exposure/by-ticker').then(data => (data.exposures || []).filter(e => e.options_count > 0));
+export const getExpiringOptions = (days = 90) => getAssets(null, 'option').then(assets => {
+    return assets.filter(a => a.days_to_expiry !== null && a.days_to_expiry <= days);
+});
+export const createSnapshot = (data) => {
+    // Legacy maps separate stock/option lists; new backend wants unified asset_values
+    const normalized = {
+        snapshot_date: data.snapshot_date,
+        asset_values: [...(data.stock_values || []), ...(data.option_values || [])],
+        cash_balance: data.cash_balance,
+        notes: data.notes
+    };
+    return createReconciliationSnapshot(normalized);
+};
+export const getBulkTemplate = () => fetchApi('/bulk/template');

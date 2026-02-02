@@ -3,7 +3,7 @@ from fastapi import APIRouter, Depends
 from sqlalchemy.orm import Session
 from datetime import date, timedelta
 
-from database import get_db, OptionStrategy, StrategyStatus
+from database import get_db, Asset, AssetType, AssetStatus
 from schemas import PortfolioSummary, ExpiringOption
 from services.valuation_service import ValuationService
 
@@ -17,30 +17,15 @@ def get_dashboard_summary(db: Session = Depends(get_db)):
     """
     summary = ValuationService.get_portfolio_summary(db)
     
-    total_value = summary["total_value"]
-    
-    # Calculate allocations
-    stocks_alloc = (summary["stocks_value"] / total_value * 100) if total_value > 0 else 0
-    options_alloc = (summary["options_value"] / total_value * 100) if total_value > 0 else 0
-    bonds_alloc = ((summary["bonds_value"] + summary["cash_balance"]) / total_value * 100) if total_value > 0 else 0
-    
-    # Count expiring options
-    cutoff = date.today() + timedelta(days=90)
-    expiring_count = db.query(OptionStrategy).filter(
-        OptionStrategy.status == StrategyStatus.OPEN,
-        OptionStrategy.expiration_date <= cutoff
-    ).count()
-    
     return PortfolioSummary(
-        total_value=total_value,
+        total_value=summary["total_value"],
         stocks_value=summary["stocks_value"],
         options_value=summary["options_value"],
-        bonds_value=summary["bonds_value"],
         cash_balance=summary["cash_balance"],
-        stocks_allocation=stocks_alloc,
-        options_allocation=options_alloc,
-        bonds_allocation=bonds_alloc,
-        expiring_soon_count=expiring_count
+        stocks_allocation=summary["stocks_allocation"],
+        options_allocation=summary["options_allocation"],
+        cash_allocation=summary["cash_allocation"],
+        expiring_soon_count=summary["expiring_soon_count"]
     )
 
 
@@ -48,23 +33,36 @@ def get_dashboard_summary(db: Session = Depends(get_db)):
 def get_expiring_alerts(db: Session = Depends(get_db)):
     """Get options expiring within 90 days for dashboard alerts."""
     cutoff = date.today() + timedelta(days=90)
-    strategies = db.query(OptionStrategy).filter(
-        OptionStrategy.status == StrategyStatus.OPEN,
-        OptionStrategy.expiration_date <= cutoff
-    ).order_by(OptionStrategy.expiration_date).all()
     
-    from routers.options import get_strategy_display_name
+    # Query Asset table for options
+    assets = db.query(Asset).filter(
+        Asset.status == AssetStatus.OPEN,
+        Asset.asset_type == AssetType.OPTION
+    ).all()
     
     result = []
-    for s in strategies:
-        days_to_expiry = (s.expiration_date - date.today()).days
-        result.append(ExpiringOption(
-            id=s.id,
-            ticker=s.ticker,
-            strategy_type=s.strategy_type.value,
-            expiration_date=s.expiration_date,
-            days_to_expiry=days_to_expiry,
-            display_name=get_strategy_display_name(s)
-        ))
+    for a in assets:
+        # Robust metadata handling
+        metadata = a.metadata_json
+        if isinstance(metadata, str):
+            import json
+            try: metadata = json.loads(metadata)
+            except: metadata = {}
+            
+        exp_str = metadata.get("expiration_date")
+        if exp_str:
+            try:
+                exp_date = date.fromisoformat(exp_str)
+                if exp_date <= cutoff:
+                    result.append(ExpiringOption(
+                        id=a.id,
+                        ticker=a.ticker,
+                        strategy_type=metadata.get("strategy_type", "option"),
+                        expiration_date=exp_date,
+                        days_to_expiry=(exp_date - date.today()).days,
+                        display_name=a.display_name
+                    ))
+            except: continue
     
+    result.sort(key=lambda x: x.expiration_date)
     return result

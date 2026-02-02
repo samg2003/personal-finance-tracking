@@ -41,6 +41,7 @@ export default function Snapshots() {
     const [stockValues, setStockValues] = useState({});
     const [optionValues, setOptionValues] = useState({});
     const [cashBalance, setCashBalance] = useState(0);
+    const [vooPrice, setVooPrice] = useState(0);
     const [notes, setNotes] = useState('');
     const [snapshotDate, setSnapshotDate] = useState(new Date().toISOString().split('T')[0]);
     const [saving, setSaving] = useState(false);
@@ -53,24 +54,12 @@ export default function Snapshots() {
     const [bulkError, setBulkError] = useState('');
     const [bulkSuccess, setBulkSuccess] = useState('');
 
-    const fetchReconcileData = async (forceRefresh = false) => {
+    const fetchReconcileData = async () => {
         try {
             setReconcileLoading(true);
-
-            // If not forcing refresh, load fast structure first (skip prices)
-            if (!forceRefresh) {
-                const fastData = await getReconciliationData(false, true);
-                setReconcileData(fastData);
-                initializeValues(fastData);
-                setReconcileLoading(false); // Render immediately
-            }
-
-            // Fetch live data (with prices)
-            // If forcing refresh, this might take a moment, but since we set loading=true above, it's fine
-            const fullData = await getReconciliationData(forceRefresh, false);
-            setReconcileData(fullData);
-            initializeValues(fullData);
-
+            const data = await getReconciliationData();
+            setReconcileData(data);
+            initializeValues(data);
         } catch (err) {
             console.error('Failed to fetch reconcile data:', err);
         } finally {
@@ -93,8 +82,10 @@ export default function Snapshots() {
         });
         setOptionValues(optVals);
 
-        setCashBalance(data.bonds_value + data.cash_balance);
-        setSnapshotDate(data.snapshot_date);
+        // Unified cash field from new backend Response
+        setCashBalance(data.last_cash_balance || 0);
+        setVooPrice(data.voo_price || 0);
+        setSnapshotDate(new Date().toISOString().split('T')[0]);
     };
 
     const fetchSnapshots = async () => {
@@ -150,6 +141,7 @@ export default function Snapshots() {
                     current_value: value,
                 })),
                 cash_balance: cashBalance,
+                sp500_price: vooPrice,
                 notes: notes || null,
             });
             setNotes('');
@@ -397,11 +389,25 @@ export default function Snapshots() {
 
                         <Card className="glass">
                             <CardHeader>
-                                <CardTitle>Cash & SPAXX</CardTitle>
+                                <CardTitle>Market & Cash</CardTitle>
                             </CardHeader>
-                            <CardContent>
+                            <CardContent className="space-y-4">
                                 <div>
-                                    <Label>Total Cash (SPAXX, money market, savings, etc.)</Label>
+                                    <Label>S&P 500 Price (VOO)</Label>
+                                    <div className="flex items-center gap-2">
+                                        <Input
+                                            type="number"
+                                            step="0.01"
+                                            value={vooPrice}
+                                            onChange={(e) => setVooPrice(parseFloat(e.target.value) || 0)}
+                                            placeholder="0.00"
+                                            className="max-w-xs"
+                                        />
+                                        <span className="text-xs text-muted-foreground italic">Required for benchmark accuracy</span>
+                                    </div>
+                                </div>
+                                <div>
+                                    <Label>Total Cash (SPAXX, savings, etc.)</Label>
                                     <Input
                                         type="number"
                                         step="0.01"
@@ -591,7 +597,7 @@ export default function Snapshots() {
                                                                         <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
                                                                             {snapshot.snapshot_details.options.map(o => (
                                                                                 <div key={o.id} className="flex justify-between text-sm p-2 bg-background/50 rounded">
-                                                                                    <span>{o.ticker} <span className="text-muted-foreground">({o.strategy_type})</span></span>
+                                                                                    <span>{o.display_name || `${o.ticker} ${o.strategy_type}`} <span className="text-muted-foreground">(x{o.quantity})</span></span>
                                                                                     <span>{formatCurrency(o.current_value)}</span>
                                                                                 </div>
                                                                             ))}

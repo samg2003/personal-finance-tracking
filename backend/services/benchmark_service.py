@@ -14,7 +14,7 @@ from dateutil.relativedelta import relativedelta
 from typing import Optional
 import logging
 
-from database import MonthlySnapshot, SP500Benchmark, StockTrade, Settings
+from database import MonthlySnapshot, SP500Benchmark, Trade, Settings, TradeAction, AssetType, Asset
 from services.price_service import get_sp500_price
 
 logger = logging.getLogger(__name__)
@@ -52,30 +52,27 @@ def estimate_monthly_deposit(
     """
     Estimate net deposit for a month based on cash flow.
     
-    deposit = Δcash + net_stock_sales - net_stock_purchases
-    
-    If cash went up by 10k with no trades → 10k deposit
-    If cash went up by 10k and sold 20k of stocks → 10k - 20k = -10k (withdrawal)
+    deposit = Δcash - net_trade_flow
+    Where net_trade_flow = proceeds from ALL sales - cost of ALL purchases
     """
-    # Get all stock trades in this month
-    trades = db.query(StockTrade).filter(
-        StockTrade.trade_date >= month_start,
-        StockTrade.trade_date <= month_end
+    # Get all trades in this month (Stocks AND Options)
+    trades = db.query(Trade).filter(
+        Trade.trade_date >= month_start,
+        Trade.trade_date <= month_end
     ).all()
     
-    net_stock_flow = 0  # Positive = net sales (money in), Negative = net purchases (money out)
+    net_trade_flow = 0  # Money entering/leaving cash from trading activity
     for trade in trades:
-        if trade.action.value == "sell":
-            net_stock_flow += trade.total_amount
-        else:
-            net_stock_flow -= trade.total_amount
+        # total_amount is always positive cash impact magnitude
+        if trade.action == TradeAction.SELL:
+            net_trade_flow += abs(trade.total_amount)
+        else: # TradeAction.BUY
+            net_trade_flow -= abs(trade.total_amount)
     
     cash_change = current_cash - prev_cash
     
-    # deposit = cash_change - net_stock_flow
-    # If cash went up by X and we sold Y of stocks, deposit = X - Y
-    # Example: cash +10k, sold 20k stocks → deposit = 10k - 20k = -10k (withdrawal)
-    estimated_deposit = cash_change - net_stock_flow
+    # If cash went up by 10k, and 10k came from trades, deposit = 10 - 10 = 0. Correct.
+    estimated_deposit = cash_change - net_trade_flow
     
     return estimated_deposit
 

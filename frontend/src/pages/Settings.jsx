@@ -153,7 +153,16 @@ function PriceDataManager() {
                                 <tbody>
                                     {prices.map((p) => (
                                         <tr key={p.id} className="border-t border-border/50">
-                                            <td className="p-2 font-medium">{p.ticker}</td>
+                                            <td className="p-2 font-medium">
+                                                {p.display_name && p.display_name !== p.ticker ? (
+                                                    <div className="flex flex-col">
+                                                        <span>{p.display_name}</span>
+                                                        <span className="text-[10px] text-muted-foreground uppercase">{p.ticker}</span>
+                                                    </div>
+                                                ) : (
+                                                    <span className="uppercase">{p.ticker}</span>
+                                                )}
+                                            </td>
                                             <td className="p-2">${p.price.toFixed(2)}</td>
                                             <td className="p-2">{p.price_date}</td>
                                             <td className="p-2">

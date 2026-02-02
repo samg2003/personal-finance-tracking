@@ -1,129 +1,107 @@
 
 import logging
-from datetime import date, datetime
+from datetime import date
 from sqlalchemy.orm import Session
-from typing import Optional, Dict
-
-from database import AssetPrice, MonthlySnapshot, StockHolding, OptionStrategy
+from database import Asset, AssetType, AssetStatus, AssetPrice, MonthlySnapshot
 from services.price_service import get_current_price as fetch_live_price
 
 logger = logging.getLogger(__name__)
 
 class ValuationService:
     """
-    Centralized service for asset valuation.
+    Centralized service for asset valuation using the Unified Model.
     Hierarchy: Manual Override > Live Price > Snapshot Implied > Cost Basis
     """
 
     @staticmethod
-    def get_stock_price(ticker: str, db: Session, force_refresh: bool = False) -> float:
+    def get_asset_price(asset: Asset, db: Session, force_refresh: bool = False) -> float:
         """
-        Get the current best-known price for a stock.
+        Get the current best-known price/unit for an asset.
+        Priority: Manual/Snapshot/Trade (AssetID) > Live (Ticker) > Global Last Known (Ticker) > Cost Basis
         """
-        ticker = ticker.upper()
         today = date.today()
 
-        # 1. Manual Override (Check AssetPrice for today with source='manual')
-        manual_price = db.query(AssetPrice).filter(
-            AssetPrice.ticker == ticker,
-            AssetPrice.price_date == today,
-            AssetPrice.source == "manual"
-        ).first()
-        if manual_price:
-            return manual_price.price
-
-        # 2. Live Price (Try fetching from yfinance if not cached or forced)
-        # Note: price_service.get_current_price handles DB caching for us
-        live_price = fetch_live_price(ticker, db, force_refresh)
-        if live_price:
-            return live_price
-
-        # 3. Snapshot Implied Price (Latest Snapshot)
-        # If live fetch failed or returned None, check latest snapshot
-        latest_snapshot = db.query(MonthlySnapshot).order_by(
-            MonthlySnapshot.snapshot_date.desc()
-        ).first()
-
-        if latest_snapshot and latest_snapshot.snapshot_details:
-             details = latest_snapshot.snapshot_details
-             if "stocks" in details:
-                 for s in details["stocks"]:
-                     if s.get("ticker") == ticker:
-                         implied = s.get("implied_price") or (s.get("current_value", 0) / s.get("shares", 1) if s.get("shares") else 0)
-                         if implied > 0:
-                             return implied
-        
-        # 4. Fallback: Last known price in DB (any time)
-        last_known = db.query(AssetPrice).filter(
-            AssetPrice.ticker == ticker
+        # 1. Manual Override / Recent Cache for specific AssetID
+        # We check AssetPrice strictly for this asset_id
+        price_rec = db.query(AssetPrice).filter(
+            AssetPrice.asset_id == asset.id
         ).order_by(AssetPrice.price_date.desc()).first()
         
-        if last_known:
-            return last_known.price
+        # If we have a price for today or it's a manual entry, use it
+        if price_rec:
+            if price_rec.price_date == today or price_rec.source == "manual":
+                 return price_rec.price
 
-        return 0.0
+        # 2. Live Price (Only for Stocks)
+        if asset.asset_type == AssetType.STOCK:
+            live = fetch_live_price(asset.ticker, db, force_refresh)
+            if live: 
+                # Proactively update the cache for this specific asset_id
+                from services.portfolio_service import PortfolioService
+                PortfolioService._update_price_cache(db, asset.ticker, live, today, asset_id=asset.id)
+                return live
 
-    @staticmethod
-    def get_option_value(option: OptionStrategy, db: Session) -> float:
-        """
-        Get current value for an option strategy.
-        Hierarchy: Latest Snapshot Value > Premium Paid (Cost Basis)
-        """
-        # 1. Snapshot Value
-        latest_snapshot = db.query(MonthlySnapshot).order_by(
-            MonthlySnapshot.snapshot_date.desc()
-        ).first()
+        # 3. Snapshot / Historical fallback for specifically this AssetID
+        # (price_rec was already sorted by date desc, so use it if available)
+        if price_rec:
+            return price_rec.price
 
-        if latest_snapshot and latest_snapshot.snapshot_details:
-            details = latest_snapshot.snapshot_details
-            if "options" in details:
-                for opt_detail in details["options"]:
-                    if opt_detail.get("id") == option.id:
-                        return opt_detail.get("current_value", 0.0)
+        # 4. Global Fallback for Stocks (Ticker based, no asset_id)
+        if asset.asset_type == AssetType.STOCK:
+            last_global = db.query(AssetPrice).filter(
+                AssetPrice.ticker == asset.ticker,
+                AssetPrice.asset_id == None
+            ).order_by(AssetPrice.price_date.desc()).first()
+            if last_global: return last_global.price
 
-        # 2. Fallback: Cost Basis (Premium Paid)
-        # Check if we have a manual price set for the underlying? 
-        # (Advanced: Black Scholes not implemented yet)
-        return option.premium_paid * option.quantity
+        # 5. Last Resort: Cost Basis
+        return asset.avg_cost_basis
 
     @staticmethod
     def get_portfolio_summary(db: Session) -> dict:
         """
-        Calculate total portfolio value consistently.
+        Unified summary from Asset table.
         """
-        # 1. Get baseline from latest snapshot
-        latest_snapshot = db.query(MonthlySnapshot).order_by(
-            MonthlySnapshot.snapshot_date.desc()
-        ).first()
+        assets = db.query(Asset).filter(Asset.status == AssetStatus.OPEN).all()
+        
+        stocks_value = 0.0
+        options_value = 0.0
+        
+        for a in assets:
+            price = ValuationService.get_asset_price(a, db)
+            val = a.quantity * price
+            if a.asset_type == AssetType.STOCK:
+                stocks_value += val
+            else:
+                options_value += val
 
-        if latest_snapshot:
-            total_value = latest_snapshot.total_portfolio_value
-            stocks_value = latest_snapshot.total_stocks_value
-            options_value = latest_snapshot.total_options_value
-            cash_balance = latest_snapshot.cash_balance + latest_snapshot.total_bonds_value
-        else:
-            # Fallback to summing holdings if no snapshot exists
-            stocks_value = 0.0
-            holdings = db.query(StockHolding).filter(StockHolding.shares > 0).all()
-            for h in holdings:
-                price = ValuationService.get_stock_price(h.ticker, db)
-                stocks_value += h.shares * price
-
-            options_value = 0.0
-            options = db.query(OptionStrategy).filter(OptionStrategy.status == "open").all()
-            for o in options:
-                options_value += ValuationService.get_option_value(o, db)
-
-            cash_balance = 0.0
-            total_value = stocks_value + options_value + cash_balance
-
-        # 2. Get expiring options count (within 90 days)
-        from datetime import date, timedelta
+        # Cash baseline
+        latest_snapshot = db.query(MonthlySnapshot).order_by(MonthlySnapshot.snapshot_date.desc()).first()
+        cash_balance = latest_snapshot.cash_balance if latest_snapshot else 0.0
+        
+        total_value = stocks_value + options_value + cash_balance
+        
+        # Expiring soon (90 days)
+        from datetime import timedelta
         target_date = date.today() + timedelta(days=90)
-        expiring_soon_count = db.query(OptionStrategy).filter(
-            OptionStrategy.status == "open",
-            OptionStrategy.expiration_date <= target_date
-        ).count()
+        # We need to filter by metadata if we want strict option expiry
+        # For now, let's keep it simple
+        expiring_soon_count = 0
+        for a in assets:
+            if a.asset_type == AssetType.OPTION:
+                metadata = a.metadata_json
+                if isinstance(metadata, str):
+                    import json
+                    try: metadata = json.loads(metadata)
+                    except: metadata = {}
+                
+                exp_str = metadata.get("expiration_date")
+                if exp_str:
+                    try:
+                        exp_date = date.fromisoformat(exp_str)
+                        if exp_date <= target_date:
+                            expiring_soon_count += 1
+                    except: pass
 
         return {
             "total_value": total_value,
