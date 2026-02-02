@@ -11,6 +11,7 @@ from database import get_db
 from schemas import BenchmarkComparisonResponse
 from services.benchmark_service import (
     get_comparison_data,
+    get_detailed_analytics,
     recalculate_benchmark,
     get_benchmark_start_date,
     set_benchmark_start_date
@@ -24,6 +25,12 @@ def get_benchmark_comparison(db: Session = Depends(get_db)):
     """Get portfolio vs S&P 500 comparison data."""
     data = get_comparison_data(db)
     return BenchmarkComparisonResponse(**data)
+
+
+@router.get("/analytics")
+def get_performance_analytics(db: Session = Depends(get_db)):
+    """Get detailed performance analytics with rolling returns and period analysis."""
+    return get_detailed_analytics(db)
 
 
 @router.post("/recalculate")

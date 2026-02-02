@@ -95,6 +95,10 @@ export async function getBenchmarkComparison() {
     return fetchApi('/benchmark/comparison');
 }
 
+export async function getPerformanceAnalytics() {
+    return fetchApi('/benchmark/analytics');
+}
+
 export async function recalculateBenchmark() {
     return fetchApi('/benchmark/recalculate', { method: 'POST' });
 }
