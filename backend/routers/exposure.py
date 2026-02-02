@@ -28,7 +28,9 @@ def get_exposure_by_ticker(db: Session = Depends(get_db)):
 
     exposure = {}
     total_stocks_value = 0
+    total_stocks_cost = 0
     total_options_value = 0
+    total_options_cost = 0
     
     for asset in open_assets:
         ticker = asset.ticker.upper()
@@ -50,14 +52,16 @@ def get_exposure_by_ticker(db: Session = Depends(get_db)):
         cost = asset.quantity * asset.avg_cost_basis
 
         if asset.asset_type == AssetType.STOCK:
-            exposure[ticker]["stock_shares"] = asset.quantity
-            exposure[ticker]["stock_value"] = val
-            exposure[ticker]["stock_cost"] = cost
+            exposure[ticker]["stock_shares"] += asset.quantity
+            exposure[ticker]["stock_value"] += val
+            exposure[ticker]["stock_cost"] += cost
             total_stocks_value += val
+            total_stocks_cost += cost
         else:
             exposure[ticker]["options_value"] += val
             exposure[ticker]["options_cost"] += cost
             total_options_value += val
+            total_options_cost += cost
             
             # Metadata extraction
             metadata = asset.metadata_json
@@ -77,6 +81,7 @@ def get_exposure_by_ticker(db: Session = Depends(get_db)):
 
     # Total Portfolio Value
     portfolio_total = total_stocks_value + total_options_value + cash_balance
+    total_pnl = (total_stocks_value + total_options_value) - (total_stocks_cost + total_options_cost)
     
     # Final ticker-level calculations
     result = []
@@ -93,6 +98,8 @@ def get_exposure_by_ticker(db: Session = Depends(get_db)):
     return {
         "exposures": result,
         "portfolio_total": portfolio_total,
+        "total_pnl": total_pnl,
+        "total_pnl_percent": (total_pnl / (total_stocks_cost + total_options_cost) * 100) if (total_stocks_cost + total_options_cost) > 0 else 0,
         "cash_balance": cash_balance,
         "cash_percentage": (cash_balance / portfolio_total * 100) if portfolio_total > 0 else 0,
         "stocks_total": total_stocks_value,
