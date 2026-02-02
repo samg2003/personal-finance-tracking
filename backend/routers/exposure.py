@@ -17,10 +17,8 @@ def get_exposure_by_ticker(db: Session = Depends(get_db)):
     Get combined stock + options exposure per ticker.
     Shows total $ in each company across all position types.
     """
-    # Get latest snapshot for option values
-    latest_snapshot = db.query(MonthlySnapshot).order_by(
-        MonthlySnapshot.snapshot_date.desc()
-    ).first()
+    # ValuationService handles fetching necessary data
+    pass
     
     # Get all stock holdings
     holdings = db.query(StockHolding).filter(StockHolding.shares > 0).all()
@@ -33,6 +31,8 @@ def get_exposure_by_ticker(db: Session = Depends(get_db)):
     # Build exposure by ticker
     exposure = {}
     
+    from services.valuation_service import ValuationService
+
     for holding in holdings:
         ticker = holding.ticker.upper()
         if ticker not in exposure:
@@ -45,20 +45,13 @@ def get_exposure_by_ticker(db: Session = Depends(get_db)):
                 "options_value": 0,
             }
         
-        # Use cost basis as value (snapshot reconciliation updates this)
-        stock_val = holding.shares * holding.avg_cost_basis
+        # Use ValuationService
+        price = ValuationService.get_stock_price(ticker, db)
+        stock_val = holding.shares * price
+        
         exposure[ticker]["stock_shares"] = holding.shares
         exposure[ticker]["stock_value"] = stock_val
         exposure[ticker]["stock_cost_basis"] = holding.avg_cost_basis
-    
-    # Get latest snapshot details for option valuations
-    snapshot_option_values = {}
-    if latest_snapshot and latest_snapshot.snapshot_details:
-        details = latest_snapshot.snapshot_details
-        if isinstance(details, dict) and "options" in details:
-            for opt in details["options"]:
-                if "id" in opt and "current_value" in opt:
-                    snapshot_option_values[opt["id"]] = opt["current_value"]
 
     for option in options:
         ticker = option.ticker.upper()
@@ -72,13 +65,8 @@ def get_exposure_by_ticker(db: Session = Depends(get_db)):
                 "options_value": 0,
             }
         
-        # Use snapshot value if available, else fallback to premium (or 0)
-        # Note: If no snapshot exists, premium_paid is the "cost basis", but current value might be unknown
-        # We'll use premium_paid as a proxy for "initial value" if no update exists
-        if option.id in snapshot_option_values:
-            opt_val = snapshot_option_values[option.id]
-        else:
-            opt_val = option.premium_paid * option.quantity
+        # Use ValuationService
+        opt_val = ValuationService.get_option_value(option, db)
             
         exposure[ticker]["options_count"] += option.quantity
         exposure[ticker]["options_value"] += opt_val

@@ -146,6 +146,7 @@ class AssetPrice(Base):
     price_date = Column(Date, nullable=False, index=True)
     price = Column(Float, nullable=False)
     source = Column(String(20), default="yfinance")  # yfinance, manual, snapshot
+    snapshot_id = Column(Integer, ForeignKey("monthly_snapshots.id"), nullable=True)
     updated_at = Column(Date, default=date.today)
     
     # Ensure one price per ticker per day

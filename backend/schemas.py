@@ -141,8 +141,7 @@ class MonthlySnapshotCreate(BaseModel):
     snapshot_date: Optional[date] = None
     total_stocks_value: float = 0
     total_options_value: float = 0
-    total_bonds_value: float = 0  # SPAXX
-    cash_balance: float = 0
+    cash_balance: float = 0 # Includes SPAXX / Money Market
     snapshot_details: Optional[dict] = {}
     notes: Optional[str] = None
 
@@ -152,8 +151,7 @@ class MonthlySnapshotResponse(BaseModel):
     snapshot_date: date
     total_stocks_value: float
     total_options_value: float
-    total_bonds_value: float
-    cash_balance: float
+    cash_balance: float # Includes SPAXX
     total_portfolio_value: float
     snapshot_details: Optional[dict]
     notes: Optional[str]
@@ -186,11 +184,10 @@ class PortfolioSummary(BaseModel):
     total_value: float
     stocks_value: float
     options_value: float
-    bonds_value: float
     cash_balance: float
     stocks_allocation: float
     options_allocation: float
-    bonds_allocation: float
+    cash_allocation: float
     expiring_soon_count: int
 
 

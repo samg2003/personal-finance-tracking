@@ -142,7 +142,6 @@ def get_reconciliation_data(
         "snapshot_date": date.today().isoformat(),
         "stocks": stocks_data,
         "options": options_data,
-        "bonds_value": 0,  # Deprecated, always 0
         "cash_balance": (last_snapshot.total_bonds_value + last_snapshot.cash_balance) if last_snapshot else 0,
         "stocks_total": sum(s["current_value"] for s in stocks_data),
         "options_total": sum(o["current_value"] for o in options_data),
@@ -156,89 +155,20 @@ def create_reconciliation_snapshot(data: SnapshotReconciliation, db: Session = D
     """
     snapshot_date = data.snapshot_date or date.today()
     
-    # Update price cache with user-provided values so other parts of the app (Trades, etc) show updated values
-    from services.price_service import set_price_manually
-    
-    holdings = db.query(StockHolding).filter(StockHolding.shares > 0).all()
-    holding_map = {h.id: h for h in holdings}
-    
-    for sv in data.stock_values:
-        if sv.id in holding_map:
-            holding = holding_map[sv.id]
-            # Calculate implied price: Total Value / Shares
-            if holding.shares > 0 and sv.current_value > 0:
-                implied_price = sv.current_value / holding.shares
-                set_price_manually(holding.ticker, implied_price, db=db)
-    
-    # Check if snapshot for this date already exists
-    existing = db.query(MonthlySnapshot).filter(
-        MonthlySnapshot.snapshot_date == snapshot_date
-    ).first()
-    
-    if existing:
-        raise HTTPException(
-            status_code=400,
-            detail=f"Snapshot for {snapshot_date} already exists."
+    # Use PortfolioService for centralized state mutation
+    try:
+        from services.portfolio_service import PortfolioService
+        db_snapshot = PortfolioService.create_snapshot(
+            db=db,
+            snapshot_date=snapshot_date,
+            stock_values=data.stock_values,
+            option_values=data.option_values,
+            cash_balance=data.cash_balance,
+            notes=data.notes
         )
-    
-    # Prepare detailed breakdown for persistence
-    # We enrich the input (which is just ID/Value) with Ticker/Shares so history is self-contained
-    snapshot_details = {
-        "stocks": [],
-        "options": []
-    }
-    
-    for sv in data.stock_values:
-        if sv.id in holding_map:
-            holding = holding_map[sv.id]
-            snapshot_details["stocks"].append({
-                "id": holding.id,
-                "ticker": holding.ticker,
-                "shares": holding.shares,
-                "avg_cost_basis": holding.avg_cost_basis,
-                "current_value": sv.current_value,
-                "implied_price": sv.current_value / holding.shares if holding.shares > 0 else 0
-            })
-
-    # Enrich options similarly
-    options = db.query(OptionStrategy).filter(OptionStrategy.status == StrategyStatus.OPEN).all()
-    option_map = {o.id: o for o in options}
-    
-    for ov in data.option_values:
-        if ov.id in option_map:
-            opt = option_map[ov.id]
-            snapshot_details["options"].append({
-                "id": opt.id,
-                "ticker": opt.ticker,
-                "strategy_type": opt.strategy_type.value,
-                "quantity": opt.quantity,
-                "premium_paid": opt.premium_paid,
-                "current_value": ov.current_value
-            })
-
-    # Calculate totals from provided values
-    stocks_value = sum(sv.current_value for sv in data.stock_values)
-    options_value = sum(ov.current_value for ov in data.option_values)
-    
-    total_value = stocks_value + options_value + data.cash_balance
-    
-    db_snapshot = MonthlySnapshot(
-        snapshot_date=snapshot_date,
-        total_stocks_value=stocks_value,
-        total_options_value=options_value,
-        total_bonds_value=0,  # Consolidated into cash_balance
-        cash_balance=data.cash_balance,
-        total_portfolio_value=total_value,
-        snapshot_details=snapshot_details,
-        notes=data.notes
-    )
-    
-    db.add(db_snapshot)
-    db.commit()
-    db.refresh(db_snapshot)
-    
-    # Recalculate S&P 500 benchmark
-    recalculate_benchmark(db)
+    except Exception as e:
+        db.rollback()
+        raise HTTPException(status_code=500, detail=str(e))
     
     return MonthlySnapshotResponse.model_validate(db_snapshot)
 
@@ -256,8 +186,7 @@ def get_prefilled_snapshot(db: Session = Depends(get_db)):
         "snapshot_date": date.today(),
         "total_stocks_value": stocks_value,
         "total_options_value": last_snapshot.total_options_value if last_snapshot else 0,
-        "total_bonds_value": last_snapshot.total_bonds_value if last_snapshot else 0,
-        "cash_balance": last_snapshot.cash_balance if last_snapshot else 0,
+        "cash_balance": (last_snapshot.cash_balance + last_snapshot.total_bonds_value) if last_snapshot else 0,
         "stocks_auto_calculated": True
     }
 
@@ -280,7 +209,6 @@ def create_snapshot(snapshot: MonthlySnapshotCreate, db: Session = Depends(get_d
     total_value = (
         snapshot.total_stocks_value +
         snapshot.total_options_value +
-        snapshot.total_bonds_value +
         snapshot.cash_balance
     )
     
@@ -288,7 +216,7 @@ def create_snapshot(snapshot: MonthlySnapshotCreate, db: Session = Depends(get_d
         snapshot_date=snapshot_date,
         total_stocks_value=snapshot.total_stocks_value,
         total_options_value=snapshot.total_options_value,
-        total_bonds_value=snapshot.total_bonds_value,
+        total_bonds_value=0, # Consolidating into cash_balance
         cash_balance=snapshot.cash_balance,
         total_portfolio_value=total_value,
         snapshot_details=snapshot.snapshot_details,

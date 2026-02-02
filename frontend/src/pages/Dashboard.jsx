@@ -112,7 +112,7 @@ export default function Dashboard() {
     const allocationData = summary ? [
         { name: 'Stocks', value: summary.stocks_value, color: CHART_COLORS.stocks },
         { name: 'Options', value: summary.options_value, color: CHART_COLORS.options },
-        { name: 'Cash', value: summary.bonds_value + summary.cash_balance, color: CHART_COLORS.bonds },
+        { name: 'Cash & SPAXX', value: summary.cash_balance, color: CHART_COLORS.bonds },
     ].filter(d => d.value > 0) : [];
 
     const performanceData = benchmark?.data_points?.map(dp => ({
@@ -173,14 +173,27 @@ export default function Dashboard() {
 
                 <Card className="glass">
                     <CardHeader className="flex flex-row items-center justify-between pb-2">
-                        <CardTitle className="text-sm font-medium text-muted-foreground">Cash / SPAXX</CardTitle>
+                        <CardTitle className="text-sm font-medium text-muted-foreground">Cash & SPAXX</CardTitle>
                         <PieChart className="h-4 w-4 text-emerald-400" />
                     </CardHeader>
                     <CardContent>
                         <div className="text-2xl font-bold">
-                            {formatCurrency((summary?.bonds_value || 0) + (summary?.cash_balance || 0))}
+                            {formatCurrency(summary?.cash_balance || 0)}
                         </div>
-                        <p className="text-xs text-muted-foreground">{summary?.bonds_allocation?.toFixed(1)}% of portfolio</p>
+                        <p className="text-xs text-muted-foreground">{summary?.cash_allocation?.toFixed(1)}% of portfolio</p>
+                    </CardContent>
+                </Card>
+
+                <Card className="glass border-primary/20">
+                    <CardHeader className="flex flex-row items-center justify-between pb-2">
+                        <CardTitle className="text-sm font-medium text-muted-foreground">Net Contributions</CardTitle>
+                        <DollarSign className="h-4 w-4 text-orange-400" />
+                    </CardHeader>
+                    <CardContent>
+                        <div className="text-2xl font-bold">
+                            {formatCurrency(benchmark?.data_points?.length > 0 ? benchmark.data_points[benchmark.data_points.length - 1].cumulative_deposit : 0)}
+                        </div>
+                        <p className="text-xs text-muted-foreground">Total invested capital</p>
                     </CardContent>
                 </Card>
             </div>

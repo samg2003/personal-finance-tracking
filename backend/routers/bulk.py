@@ -46,52 +46,30 @@ class BulkImportRequest(BaseModel):
 @router.post("/import")
 def bulk_import_portfolio(data: BulkImportRequest, db: Session = Depends(get_db)):
     """
-    Bulk import portfolio holdings.
-    Creates actual trades for stocks (so they can be sold later) and option strategies.
+    Bulk import portfolio holdings via PortfolioService.
     """
+    from services.portfolio_service import PortfolioService
+    from schemas import StockTradeCreate
+    
     import_date = data.import_date or date.today()
     stocks_added = 0
     options_added = 0
     
-    # Import stocks - create trades which will update holdings
+    # Import stocks
     for stock in data.stocks:
-        ticker = stock.ticker.upper()
-        
-        # Get or create holding
-        holding = db.query(StockHolding).filter(StockHolding.ticker == ticker).first()
-        
-        if not holding:
-            holding = StockHolding(
-                ticker=ticker,
-                shares=0,
-                avg_cost_basis=0,
-                first_purchase_date=import_date
-            )
-            db.add(holding)
-            db.flush()  # Get the ID
-        
-        # Create a buy trade for the imported shares
-        # Create a buy trade for the imported shares
-        trade = StockTrade(
-            holding_id=holding.id,
-            action=TradeAction.BUY,
+        trade_data = StockTradeCreate(
+            ticker=stock.ticker,
+            action="buy",
             shares=stock.shares,
             price_per_share=stock.avg_cost_basis,
-            total_amount=stock.shares * stock.avg_cost_basis,
             trade_date=stock.trade_date or import_date,
-            notes=f"Bulk import"
+            notes="Bulk import"
         )
-        db.add(trade)
-        
-        # Update the holding
-        total_cost = holding.shares * holding.avg_cost_basis + stock.shares * stock.avg_cost_basis
-        holding.shares += stock.shares
-        if holding.shares > 0:
-            holding.avg_cost_basis = total_cost / holding.shares
-        
+        PortfolioService.add_trade(trade_data, db)
         stocks_added += 1
     
     # Import options
+    from database import StrategyType
     for option in data.options:
         # Build strategy details based on type
         details = {}
@@ -120,31 +98,28 @@ def bulk_import_portfolio(data: BulkImportRequest, db: Session = Depends(get_db)
                 "short_call_strike": option.high_strike or 0,
             }
         
-        strategy = OptionStrategy(
-            ticker=option.ticker.upper(),
-            strategy_type=strategy_type,
+        PortfolioService.create_option_strategy(
+            db=db,
+            ticker=option.ticker,
+            strategy_type=option.strategy_type,
             expiration_date=option.expiration_date,
             quantity=option.quantity,
             premium_paid=option.premium_paid,
             underlying_price_at_entry=option.underlying_price_at_entry,
             strategy_details=details,
-            entry_date=import_date,
-            status=StrategyStatus.OPEN
+            entry_date=import_date
         )
-        db.add(strategy)
         options_added += 1
     
     # Update cash balance setting if provided
     if data.cash_balance > 0:
         from database import Settings
-        # Update or create setting
         setting = db.query(Settings).filter(Settings.key == "initial_cash").first()
         if setting:
             setting.value = str(data.cash_balance)
         else:
             db.add(Settings(key="initial_cash", value=str(data.cash_balance)))
-    
-    db.commit()
+        db.commit()
     
     return {
         "message": "Bulk import completed",

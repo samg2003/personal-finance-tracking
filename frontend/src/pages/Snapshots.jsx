@@ -149,7 +149,6 @@ export default function Snapshots() {
                     id: parseInt(id),
                     current_value: value,
                 })),
-                bonds_value: 0,
                 cash_balance: cashBalance,
                 notes: notes || null,
             });
@@ -229,7 +228,7 @@ export default function Snapshots() {
         date: new Date(s.snapshot_date).toLocaleDateString('en-US', { month: 'short', year: '2-digit' }),
         stocks: s.total_stocks_value,
         options: s.total_options_value,
-        cash: s.total_bonds_value + s.cash_balance,
+        cash: s.cash_balance,
         total: s.total_portfolio_value,
     }));
 
@@ -396,14 +395,13 @@ export default function Snapshots() {
                             </CardContent>
                         </Card>
 
-                        {/* Cash / SPAXX */}
                         <Card className="glass">
                             <CardHeader>
-                                <CardTitle>Cash / SPAXX</CardTitle>
+                                <CardTitle>Cash & SPAXX</CardTitle>
                             </CardHeader>
                             <CardContent>
                                 <div>
-                                    <Label>Total Cash (SPAXX, money market, etc.)</Label>
+                                    <Label>Total Cash (SPAXX, money market, savings, etc.)</Label>
                                     <Input
                                         type="number"
                                         step="0.01"
@@ -553,7 +551,7 @@ export default function Snapshots() {
                                                 </div>
                                                 <div>
                                                     <div className="text-xs text-muted-foreground">Cash</div>
-                                                    <div className="font-medium text-emerald-400">{formatCurrency(snapshot.total_bonds_value + snapshot.cash_balance)}</div>
+                                                    <div className="font-medium text-emerald-400">{formatCurrency(snapshot.cash_balance)}</div>
                                                 </div>
                                             </div>
 

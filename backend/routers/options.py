@@ -126,39 +126,25 @@ def get_exposure_by_ticker(db: Session = Depends(get_db)):
             exposure_map[s.ticker] = []
         exposure_map[s.ticker].append(s)
     
-    # Get latest snapshot for option values
-    latest_snapshot = db.query(MonthlySnapshot).order_by(
-        MonthlySnapshot.snapshot_date.desc()
-    ).first()
-    
-    snapshot_option_values = {}
-    if latest_snapshot and latest_snapshot.snapshot_details:
-        details = latest_snapshot.snapshot_details
-        if isinstance(details, dict) and "options" in details:
-            for opt in details["options"]:
-                if "id" in opt and "current_value" in opt:
-                    snapshot_option_values[opt["id"]] = opt["current_value"]
+    # Use ValuationService for consistent pricing
+    from services.valuation_service import ValuationService
 
     result = []
     for ticker, strategies in sorted(exposure_map.items()):
         total_premium = 0
         for s in strategies:
-             # Use snapshot value if available
-             val = snapshot_option_values.get(s.id, s.premium_paid * s.quantity)
-             # Note: total_premium matches the "Value" concept here, not cost
-             # Actually, "Total Premium" usually means "Total Cost Basis" or "Total Risk".
-             # If we want Exposure (Current Value), we use val.
-             # The UI labels it "Total Premium". If user wants "Value", we should probably change the label or field.
-             # But clearly user wants current value.
+             # Use unified valuation (Snapshot > Cost)
+             val = ValuationService.get_option_value(s, db)
              total_premium += val
              
-        # total_premium = sum(s.premium_paid * s.quantity for s in strategies)
         result.append(TickerExposure(
             ticker=ticker,
             total_premium=total_premium, # This field is now effectively "Total Current Value"
             open_strategies_count=len(strategies),
             strategies=[enrich_strategy_response(s) for s in strategies]
         ))
+    
+    return result
     
     return result
 
