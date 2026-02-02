@@ -187,7 +187,7 @@ export default function Trades() {
             <UnifiedTradeForm
                 isOpen={showTradeForm}
                 onClose={() => setShowTradeForm(false)}
-                onSubmitStock={(data) => handleAddTrade(data)}
+                onSubmitStock={(data) => handleAddTrade({ ...data, asset_type: 'stock' })}
                 onSubmitOption={(data) => handleAddTrade({ ...data, asset_type: 'option' })}
             />
         </div>
