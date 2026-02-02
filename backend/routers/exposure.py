@@ -67,6 +67,18 @@ def get_exposure_by_ticker(db: Session = Depends(get_db)):
         opt_val = option.premium_paid * option.quantity
         exposure[ticker]["options_count"] += option.quantity
         exposure[ticker]["options_value"] += opt_val
+        
+        # Add strategy detail
+        if "strategies" not in exposure[ticker]:
+            exposure[ticker]["strategies"] = []
+        
+        exposure[ticker]["strategies"].append({
+            "id": option.id,
+            "type": option.strategy_type.value,
+            "quantity": option.quantity,
+            "expiration": option.expiration_date,
+            "value": opt_val
+        })
     
     # Calculate totals and percentages
     result = list(exposure.values())

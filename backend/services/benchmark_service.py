@@ -102,66 +102,78 @@ def recalculate_benchmark(db: Session) -> list[SP500Benchmark]:
     
     benchmarks = []
     cumulative_deposit = 0
-    cumulative_shares = 0
-    prev_cash = snapshots[0].cash_balance + snapshots[0].total_bonds_value
+    cumulative_shares = 0.0
+    
+    # Get initial cash setting to handle the "first month" logic
+    initial_cash_setting = db.query(Settings).filter(Settings.key == "initial_cash").first()
+    initial_cash_configured = float(initial_cash_setting.value) if initial_cash_setting else 0
     
     for i, snapshot in enumerate(snapshots):
         month_date = snapshot.snapshot_date.replace(day=1)
         current_cash = snapshot.cash_balance + snapshot.total_bonds_value
         
+        # 1. Calculate Monthly Net Flow (Deposit/Withdrawal)
         if i == 0:
-            # First month: assume initial portfolio value was the "deposit"
-            # BUT subtract "Initial Cash" if configured, so it's not counted as a new contribution
-            initial_cash_setting = db.query(Settings).filter(Settings.key == "initial_cash").first()
-            initial_cash = float(initial_cash_setting.value) if initial_cash_setting else 0
+            # First month: usage logic "Initial portfolio was invested in S&P 500"
+            # So the "flow" is the entire portfolio value at that time.
+            # We treat this as the initial investment.
+            net_flow = snapshot.total_portfolio_value
             
-            estimated_deposit = snapshot.total_portfolio_value - initial_cash
-            # Ensure we don't start with negative deposit if snapshot < initial cash (e.g. loss)
-            # The deposit is effectively 0 if it's all initial capital
-            if estimated_deposit < 0:
-                 # This means portfolio is less than initial cash -> loss, but deposit was essentially the initial cash
-                 # Wait, logic: Deposit = Money In. 
-                 # If I start with 10k cash. My portfolio is 10k. 
-                 # If I set Initial Cash = 10k.
-                 # Then Deposit = 10k - 10k = 0.
-                 # But then S&P 500 comparison starts with 0? That's wrong.
-                 # The S&P 500 comparison should start with the SAME initial capital.
-                 # So we should treat Initial Cash as a deposit for the S&P 500 too.
-                 pass
+            # For "Cash Flow" reporting purposes (cumulative_deposit), we normally exclude initial capital
+            # But for "Total Return" calculation, we need to track total invested capital.
+            # Let's track `cumulative_deposit` as "Net Invested Capital".
             
-            # Actually, the user wants "Flows" to not show massive bars.
-            # But for Benchmark, we MUST treat initial capital as an investment to compare against.
-            # If I start with 100k, S&P 500 should also start with 100k.
-            # So calculating benchmarks: estimated_deposit SHOULD include initial cash.
-            # But maybe the *Cash Flow View* should exclude it?
-            
-            estimated_deposit = snapshot.total_portfolio_value
+            # Special case: If user set "Initial Cash", we still invest IT into the S&P 500 simulation.
+            # The simulation assumes "What if I put ALL my capital into S&P 500 at start?"
+            pass
         else:
-            # Calculate based on previous month
+            # Subsequent months: Calculate net new money entering/leaving
             prev_snapshot = snapshots[i - 1]
             prev_cash = prev_snapshot.cash_balance + prev_snapshot.total_bonds_value
             
             month_start = prev_snapshot.snapshot_date + timedelta(days=1)
             month_end = snapshot.snapshot_date
             
-            estimated_deposit = estimate_monthly_deposit(
+            net_flow = estimate_monthly_deposit(
                 db, month_start, month_end, prev_cash, current_cash
             )
         
-        cumulative_deposit += estimated_deposit
+        cumulative_deposit += net_flow
         
-        # Get S&P 500 price for this month
-        sp500_price = get_sp500_price(month_date.strftime("%Y-%m-%d"))
-        if sp500_price and sp500_price > 0 and estimated_deposit > 0:
-            shares_bought = estimated_deposit / sp500_price
-            cumulative_shares += shares_bought
+        # 2. Buy/Sell S&P 500 (VOO) shares with this flow
+        # Get price effectively at the snapshot date (or close to it)
+        price_date_str = snapshot.snapshot_date.strftime("%Y-%m-%d")
+        sp500_price = get_sp500_price(price_date_str, db=db)
         
-        current_sp500_price = get_sp500_price()  # Current price for valuation
-        hypothetical_value = cumulative_shares * (current_sp500_price or 0)
+        if not sp500_price or sp500_price <= 0:
+            # Fallback if price missing: use previous or just skip share update (keep cash? no, simple model)
+            # Try to fetch current price as last resort if very recent?
+            # Or just warn.
+            logger.warning(f"Missing S&P 500 price for {price_date_str}, skipping share update")
+            # If we assume flow happened, but no price, effectively we hold cash? 
+            # Let's assume price didn't change from last known? No, that's complex.
+            # Just skip adding shares, which is penalty. Best effort.
+            pass
+        else:
+            shares_change = net_flow / sp500_price
+            cumulative_shares += shares_change
         
+        # 3. Calculate Hypothetical Value AT THIS SNAPSHOT TIME
+        # Logic: Value = SharesOwned * PriceAtThatTime
+        # NOTE: If we just bought shares with `net_flow`, they are worth `net_flow`.
+        # The gain comes from PREVIOUS shares changing value.
+        
+        # Ensure we have a price for valuation. If we bought, we have it. 
+        # If net_flow was 0, we might need to fetch it again if we didn't buy.
+        if (not sp500_price or sp500_price <= 0) and cumulative_shares > 0:
+             sp500_price = get_sp500_price(price_date_str, db=db)
+        
+        hypothetical_value = cumulative_shares * (sp500_price or 0)
+        
+        # Store
         benchmark = SP500Benchmark(
             month=month_date,
-            estimated_deposit=estimated_deposit,
+            estimated_deposit=net_flow, # Store monthly flow here
             cumulative_deposit=cumulative_deposit,
             sp500_price=sp500_price,
             hypothetical_shares=cumulative_shares,
@@ -208,16 +220,20 @@ def get_comparison_data(db: Session) -> dict:
             })
     
     # Calculate returns
-    if len(snapshots) >= 2:
-        initial_value = snapshots[0].total_portfolio_value
-        final_value = snapshots[-1].total_portfolio_value
-        total_deposits = benchmarks[-1].cumulative_deposit if benchmarks else initial_value
+    if len(benchmarks) >= 1:
+        # Portfolio Return
+        # Total Value at end - Total Invested Capital (Cumulative Deposit)
+        final_portfolio_val = snapshots[-1].total_portfolio_value
+        total_invested = benchmarks[-1].cumulative_deposit
         
-        portfolio_return = final_value - total_deposits
-        portfolio_return_pct = (portfolio_return / total_deposits * 100) if total_deposits > 0 else 0
+        portfolio_return = final_portfolio_val - total_invested
+        portfolio_return_pct = (portfolio_return / total_invested * 100) if total_invested > 0 else 0
         
-        sp500_return = benchmarks[-1].hypothetical_value - total_deposits if benchmarks else 0
-        sp500_return_pct = (sp500_return / total_deposits * 100) if total_deposits > 0 else 0
+        # S&P 500 Return
+        # Hypothetical Value at end - Total Invested Capital
+        final_sp500_val = benchmarks[-1].hypothetical_value
+        sp500_return = final_sp500_val - total_invested
+        sp500_return_pct = (sp500_return / total_invested * 100) if total_invested > 0 else 0
     else:
         portfolio_return = 0
         sp500_return = 0

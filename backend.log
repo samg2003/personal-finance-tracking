@@ -1295,3 +1295,307 @@ INFO:     127.0.0.1:64611 - "GET /stocks/trades/recent?limit=5 HTTP/1.1" 200 OK
 INFO:     127.0.0.1:64616 - "GET /dashboard/summary HTTP/1.1" 200 OK
 INFO:     127.0.0.1:64619 - "GET /benchmark/comparison HTTP/1.1" 200 OK
 INFO:     127.0.0.1:64622 - "GET /stocks/trades/recent?limit=5 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:64859 - "GET /snapshots HTTP/1.1" 200 OK
+INFO:     127.0.0.1:64860 - "GET /snapshots/reconciliation-data?skip_prices=true HTTP/1.1" 200 OK
+INFO:     127.0.0.1:64864 - "GET /snapshots HTTP/1.1" 200 OK
+INFO:     127.0.0.1:64865 - "GET /snapshots/reconciliation-data?skip_prices=true HTTP/1.1" 200 OK
+INFO:     127.0.0.1:64868 - "GET /snapshots/reconciliation-data HTTP/1.1" 200 OK
+INFO:     127.0.0.1:64871 - "GET /snapshots/reconciliation-data HTTP/1.1" 200 OK
+INFO:     127.0.0.1:64892 - "GET /dashboard/expiring HTTP/1.1" 200 OK
+INFO:     127.0.0.1:64891 - "GET /dashboard/summary HTTP/1.1" 200 OK
+INFO:     127.0.0.1:64895 - "GET /benchmark/comparison HTTP/1.1" 200 OK
+INFO:     127.0.0.1:64898 - "GET /dashboard/expiring HTTP/1.1" 200 OK
+INFO:     127.0.0.1:64896 - "GET /stocks/trades/recent?limit=5 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:64901 - "GET /dashboard/summary HTTP/1.1" 200 OK
+INFO:     127.0.0.1:64904 - "GET /benchmark/comparison HTTP/1.1" 200 OK
+INFO:     127.0.0.1:64907 - "GET /stocks/trades/recent?limit=5 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:64943 - "GET /settings/ HTTP/1.1" 200 OK
+INFO:     127.0.0.1:64946 - "GET /settings/ HTTP/1.1" 200 OK
+INFO:     127.0.0.1:64957 - "GET /snapshots HTTP/1.1" 200 OK
+INFO:     127.0.0.1:64958 - "GET /snapshots/reconciliation-data?skip_prices=true HTTP/1.1" 200 OK
+INFO:     127.0.0.1:64963 - "GET /snapshots/reconciliation-data?skip_prices=true HTTP/1.1" 200 OK
+INFO:     127.0.0.1:64961 - "GET /snapshots HTTP/1.1" 200 OK
+INFO:     127.0.0.1:64966 - "GET /snapshots/reconciliation-data HTTP/1.1" 200 OK
+INFO:     127.0.0.1:64969 - "GET /snapshots/reconciliation-data HTTP/1.1" 200 OK
+INFO:     127.0.0.1:65027 - "GET /options/expiring?days=90 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:65025 - "GET /options/exposure HTTP/1.1" 200 OK
+INFO:     127.0.0.1:65032 - "GET /options/expiring?days=90 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:65033 - "GET /options/exposure HTTP/1.1" 200 OK
+INFO:     127.0.0.1:65039 - "GET /stocks?include_prices=false HTTP/1.1" 200 OK
+INFO:     127.0.0.1:65040 - "GET /stocks/trades/recent?limit=50 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:65043 - "GET /stocks?include_prices=false HTTP/1.1" 200 OK
+INFO:     127.0.0.1:65046 - "GET /stocks/trades/recent?limit=50 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:65049 - "GET /stocks?include_prices=true HTTP/1.1" 200 OK
+INFO:     127.0.0.1:65052 - "GET /stocks?include_prices=true HTTP/1.1" 200 OK
+INFO:     127.0.0.1:65064 - "GET /exposure/cashflow/monthly HTTP/1.1" 200 OK
+INFO:     127.0.0.1:65061 - "GET /exposure/by-ticker HTTP/1.1" 200 OK
+INFO:     127.0.0.1:65069 - "GET /exposure/cashflow/monthly HTTP/1.1" 200 OK
+INFO:     127.0.0.1:65068 - "GET /exposure/by-ticker HTTP/1.1" 200 OK
+INFO:     127.0.0.1:65085 - "GET /dashboard/expiring HTTP/1.1" 200 OK
+INFO:     127.0.0.1:65080 - "GET /dashboard/summary HTTP/1.1" 200 OK
+INFO:     127.0.0.1:65087 - "GET /benchmark/comparison HTTP/1.1" 200 OK
+INFO:     127.0.0.1:65090 - "GET /dashboard/expiring HTTP/1.1" 200 OK
+INFO:     127.0.0.1:65088 - "GET /stocks/trades/recent?limit=5 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:65093 - "GET /dashboard/summary HTTP/1.1" 200 OK
+INFO:     127.0.0.1:65097 - "GET /benchmark/comparison HTTP/1.1" 200 OK
+INFO:     127.0.0.1:65099 - "GET /stocks/trades/recent?limit=5 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:65150 - "GET /snapshots HTTP/1.1" 200 OK
+INFO:     127.0.0.1:65153 - "GET /snapshots/reconciliation-data?skip_prices=true HTTP/1.1" 200 OK
+INFO:     127.0.0.1:65155 - "GET /snapshots HTTP/1.1" 200 OK
+INFO:     127.0.0.1:65158 - "GET /snapshots/reconciliation-data?skip_prices=true HTTP/1.1" 200 OK
+INFO:     127.0.0.1:65161 - "GET /snapshots/reconciliation-data HTTP/1.1" 200 OK
+INFO:     127.0.0.1:65164 - "GET /snapshots/reconciliation-data HTTP/1.1" 200 OK
+INFO:     127.0.0.1:65176 - "GET /exposure/cashflow/monthly HTTP/1.1" 200 OK
+INFO:     127.0.0.1:65175 - "GET /exposure/by-ticker HTTP/1.1" 200 OK
+INFO:     127.0.0.1:65179 - "GET /exposure/cashflow/monthly HTTP/1.1" 200 OK
+INFO:     127.0.0.1:65181 - "GET /exposure/by-ticker HTTP/1.1" 200 OK
+INFO:     127.0.0.1:65195 - "GET /dashboard/expiring HTTP/1.1" 200 OK
+INFO:     127.0.0.1:65194 - "GET /dashboard/summary HTTP/1.1" 200 OK
+INFO:     127.0.0.1:65197 - "GET /benchmark/comparison HTTP/1.1" 200 OK
+INFO:     127.0.0.1:65200 - "GET /dashboard/expiring HTTP/1.1" 200 OK
+INFO:     127.0.0.1:65198 - "GET /stocks/trades/recent?limit=5 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:65203 - "GET /dashboard/summary HTTP/1.1" 200 OK
+INFO:     127.0.0.1:65206 - "GET /benchmark/comparison HTTP/1.1" 200 OK
+INFO:     127.0.0.1:65209 - "GET /stocks/trades/recent?limit=5 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:65307 - "GET /settings/ HTTP/1.1" 200 OK
+INFO:     127.0.0.1:65309 - "GET /settings/ HTTP/1.1" 200 OK
+INFO:     127.0.0.1:65529 - "POST /prices/manual HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49166 - "GET /prices?limit=25 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49195 - "GET /dashboard/summary HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49199 - "GET /dashboard/expiring HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49201 - "GET /benchmark/comparison HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49204 - "GET /dashboard/summary HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49207 - "GET /dashboard/expiring HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49202 - "GET /stocks/trades/recent?limit=5 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49211 - "GET /benchmark/comparison HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49213 - "GET /stocks/trades/recent?limit=5 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49239 - "GET /dashboard/expiring HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49238 - "GET /dashboard/summary HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49240 - "GET /benchmark/comparison HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49242 - "GET /stocks/trades/recent?limit=5 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49246 - "GET /dashboard/expiring HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49250 - "GET /dashboard/summary HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49251 - "GET /benchmark/comparison HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49253 - "GET /stocks/trades/recent?limit=5 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49329 - "GET /exposure/cashflow/monthly HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49326 - "GET /exposure/by-ticker HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49332 - "GET /exposure/cashflow/monthly HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49334 - "GET /exposure/by-ticker HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49343 - "GET /stocks?include_prices=false HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49345 - "GET /stocks/trades/recent?limit=50 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49348 - "GET /stocks?include_prices=false HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49351 - "GET /stocks/trades/recent?limit=50 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49354 - "GET /stocks?include_prices=true HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49357 - "GET /stocks?include_prices=true HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49369 - "GET /exposure/cashflow/monthly HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49368 - "GET /exposure/by-ticker HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49372 - "GET /exposure/cashflow/monthly HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49374 - "GET /exposure/by-ticker HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49431 - "GET /settings/ HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49434 - "GET /settings/ HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49523 - "POST /settings/ HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49537 - "GET /dashboard/summary HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49542 - "GET /dashboard/expiring HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49543 - "GET /benchmark/comparison HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49550 - "GET /dashboard/expiring HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49548 - "GET /dashboard/summary HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49545 - "GET /stocks/trades/recent?limit=5 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49553 - "GET /benchmark/comparison HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49557 - "GET /stocks/trades/recent?limit=5 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49593 - "GET /exposure/cashflow/monthly HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49590 - "GET /exposure/by-ticker HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49597 - "GET /exposure/cashflow/monthly HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49598 - "GET /exposure/by-ticker HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49610 - "GET /stocks?include_prices=false HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49611 - "GET /stocks/trades/recent?limit=50 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49613 - "GET /stocks?include_prices=false HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49616 - "GET /stocks/trades/recent?limit=50 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49619 - "GET /stocks?include_prices=true HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49622 - "GET /stocks?include_prices=true HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49634 - "GET /options/exposure HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49636 - "GET /options/expiring?days=90 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49642 - "GET /options/expiring?days=90 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49641 - "GET /options/exposure HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50845 - "GET /snapshots HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50847 - "GET /snapshots/reconciliation-data?skip_prices=true HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50850 - "GET /snapshots HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50852 - "GET /snapshots/reconciliation-data?skip_prices=true HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50855 - "GET /snapshots/reconciliation-data HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50858 - "GET /snapshots/reconciliation-data HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50861 - "GET /settings/ HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50864 - "GET /settings/ HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50879 - "GET /stocks?include_prices=false HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50880 - "GET /stocks/trades/recent?limit=50 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50882 - "GET /stocks?include_prices=false HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50885 - "GET /stocks/trades/recent?limit=50 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50888 - "GET /stocks?include_prices=true HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50891 - "GET /stocks?include_prices=true HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50900 - "GET /exposure/cashflow/monthly HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50897 - "GET /exposure/by-ticker HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50903 - "GET /exposure/cashflow/monthly HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50905 - "GET /exposure/by-ticker HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50922 - "GET /dashboard/expiring HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50920 - "GET /dashboard/summary HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50924 - "GET /benchmark/comparison HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50928 - "GET /dashboard/expiring HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50925 - "GET /stocks/trades/recent?limit=5 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50930 - "GET /dashboard/summary HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50933 - "GET /benchmark/comparison HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50936 - "GET /stocks/trades/recent?limit=5 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50947 - "GET /snapshots HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50950 - "GET /snapshots/reconciliation-data?skip_prices=true HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50952 - "GET /snapshots HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50956 - "GET /snapshots/reconciliation-data?skip_prices=true HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50958 - "GET /snapshots/reconciliation-data HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50961 - "GET /snapshots/reconciliation-data HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50966 - "GET /settings/ HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50968 - "GET /settings/ HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50978 - "GET /snapshots HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50980 - "GET /snapshots/reconciliation-data?skip_prices=true HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50983 - "GET /snapshots HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50985 - "GET /snapshots/reconciliation-data?skip_prices=true HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50988 - "GET /snapshots/reconciliation-data HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50991 - "GET /snapshots/reconciliation-data HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51003 - "GET /options/exposure HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51007 - "GET /options/expiring?days=90 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51010 - "GET /options/exposure HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51012 - "GET /options/expiring?days=90 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51017 - "GET /snapshots HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51019 - "GET /snapshots/reconciliation-data?skip_prices=true HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51022 - "GET /snapshots HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51024 - "GET /snapshots/reconciliation-data?skip_prices=true HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51027 - "GET /snapshots/reconciliation-data HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51030 - "GET /snapshots/reconciliation-data HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51066 - "GET /stocks?include_prices=false HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51069 - "GET /stocks/trades/recent?limit=50 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51072 - "GET /stocks?include_prices=false HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51075 - "GET /stocks/trades/recent?limit=50 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51078 - "GET /stocks?include_prices=true HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51081 - "GET /stocks?include_prices=true HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51097 - "GET /options/exposure HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51099 - "GET /options/expiring?days=90 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51104 - "GET /options/expiring?days=90 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51102 - "GET /options/exposure HTTP/1.1" 200 OK
+WARNING:  WatchFiles detected changes in 'services/benchmark_service.py'. Reloading...
+INFO:     Shutting down
+INFO:     Waiting for application shutdown.
+INFO:     Application shutdown complete.
+INFO:     Finished server process [26399]
+/Users/sambhavgupta/Library/Python/3.9/lib/python/site-packages/urllib3/__init__.py:35: NotOpenSSLWarning: urllib3 v2 only supports OpenSSL 1.1.1+, currently the 'ssl' module is compiled with 'LibreSSL 2.8.3'. See: https://github.com/urllib3/urllib3/issues/3020
+  warnings.warn(
+INFO:     Started server process [27483]
+INFO:     Waiting for application startup.
+INFO:     Application startup complete.
+WARNING:  WatchFiles detected changes in 'services/benchmark_service.py'. Reloading...
+INFO:     Shutting down
+INFO:     Waiting for application shutdown.
+INFO:     Application shutdown complete.
+INFO:     Finished server process [27483]
+/Users/sambhavgupta/Library/Python/3.9/lib/python/site-packages/urllib3/__init__.py:35: NotOpenSSLWarning: urllib3 v2 only supports OpenSSL 1.1.1+, currently the 'ssl' module is compiled with 'LibreSSL 2.8.3'. See: https://github.com/urllib3/urllib3/issues/3020
+  warnings.warn(
+INFO:     Started server process [27494]
+INFO:     Waiting for application startup.
+INFO:     Application startup complete.
+INFO:     127.0.0.1:51848 - "POST /benchmark/recalculate HTTP/1.1" 200 OK
+WARNING:  WatchFiles detected changes in 'routers/exposure.py'. Reloading...
+INFO:     Shutting down
+INFO:     Waiting for application shutdown.
+INFO:     Application shutdown complete.
+INFO:     Finished server process [27494]
+/Users/sambhavgupta/Library/Python/3.9/lib/python/site-packages/urllib3/__init__.py:35: NotOpenSSLWarning: urllib3 v2 only supports OpenSSL 1.1.1+, currently the 'ssl' module is compiled with 'LibreSSL 2.8.3'. See: https://github.com/urllib3/urllib3/issues/3020
+  warnings.warn(
+INFO:     Started server process [27845]
+INFO:     Waiting for application startup.
+INFO:     Application startup complete.
+INFO:     127.0.0.1:52803 - "GET /options/exposure HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52804 - "GET /options/expiring?days=90 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52807 - "GET /options/exposure HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52808 - "GET /options/expiring?days=90 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52837 - "GET /dashboard/expiring HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52831 - "GET /dashboard/summary HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52841 - "GET /benchmark/comparison HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52845 - "GET /dashboard/expiring HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52842 - "GET /stocks/trades/recent?limit=5 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52850 - "GET /dashboard/summary HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52854 - "GET /benchmark/comparison HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52856 - "GET /stocks/trades/recent?limit=5 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52955 - "GET /settings/ HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52958 - "GET /settings/ HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52970 - "GET /snapshots HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52971 - "GET /snapshots/reconciliation-data?skip_prices=true HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52974 - "GET /snapshots HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52976 - "GET /snapshots/reconciliation-data?skip_prices=true HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52979 - "GET /snapshots/reconciliation-data HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52982 - "GET /snapshots/reconciliation-data HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52993 - "GET /options/exposure HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52994 - "GET /options/expiring?days=90 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52998 - "GET /options/expiring?days=90 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52999 - "GET /options/exposure HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53010 - "GET /stocks?include_prices=false HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53011 - "GET /stocks/trades/recent?limit=50 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53013 - "GET /stocks?include_prices=false HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53016 - "GET /stocks/trades/recent?limit=50 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53019 - "GET /stocks?include_prices=true HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53022 - "GET /stocks?include_prices=true HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53038 - "GET /settings/ HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53043 - "GET /settings/ HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53245 - "POST /prices/manual HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53262 - "GET /dashboard/expiring HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53261 - "GET /dashboard/summary HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53263 - "GET /benchmark/comparison HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53268 - "GET /dashboard/expiring HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53270 - "GET /dashboard/summary HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53264 - "GET /stocks/trades/recent?limit=5 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53273 - "GET /benchmark/comparison HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53276 - "GET /stocks/trades/recent?limit=5 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53303 - "GET /settings/ HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53306 - "GET /settings/ HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53370 - "POST /settings/ HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53382 - "GET /dashboard/summary HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53386 - "GET /dashboard/expiring HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53388 - "GET /benchmark/comparison HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53393 - "GET /dashboard/summary HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53394 - "GET /dashboard/expiring HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53389 - "GET /stocks/trades/recent?limit=5 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53398 - "GET /benchmark/comparison HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53400 - "GET /stocks/trades/recent?limit=5 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53433 - "GET /exposure/by-ticker HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53436 - "GET /exposure/by-ticker HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53474 - "GET /dashboard/expiring HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53473 - "GET /dashboard/summary HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53476 - "GET /benchmark/comparison HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53480 - "GET /dashboard/expiring HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53482 - "GET /dashboard/summary HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53477 - "GET /stocks/trades/recent?limit=5 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53485 - "GET /benchmark/comparison HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53488 - "GET /stocks/trades/recent?limit=5 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53492 - "GET /exposure/by-ticker HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53495 - "GET /exposure/by-ticker HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53582 - "GET /dashboard/summary HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53585 - "GET /dashboard/expiring HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53586 - "GET /benchmark/comparison HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53592 - "GET /dashboard/expiring HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53587 - "GET /stocks/trades/recent?limit=5 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53591 - "GET /dashboard/summary HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53595 - "GET /benchmark/comparison HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53598 - "GET /stocks/trades/recent?limit=5 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53607 - "GET /exposure/by-ticker HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53609 - "GET /exposure/by-ticker HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53632 - "GET /stocks?include_prices=false HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53633 - "GET /stocks/trades/recent?limit=50 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53636 - "GET /stocks?include_prices=false HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53638 - "GET /stocks/trades/recent?limit=50 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53641 - "GET /stocks?include_prices=true HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53644 - "GET /stocks?include_prices=true HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53657 - "GET /options/expiring?days=90 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53654 - "GET /options/exposure HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53660 - "GET /options/expiring?days=90 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53662 - "GET /options/exposure HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53673 - "GET /snapshots HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53675 - "GET /snapshots/reconciliation-data?skip_prices=true HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53678 - "GET /snapshots HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53680 - "GET /snapshots/reconciliation-data?skip_prices=true HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53683 - "GET /snapshots/reconciliation-data HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53686 - "GET /snapshots/reconciliation-data HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53694 - "GET /settings/ HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53696 - "GET /settings/ HTTP/1.1" 200 OK

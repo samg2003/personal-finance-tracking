@@ -1,16 +1,16 @@
 import { BrowserRouter, Routes, Route, NavLink } from 'react-router-dom';
-import { LayoutDashboard, TrendingUp, Target, Calendar, Briefcase, Settings as SettingsIcon } from 'lucide-react';
+import { LayoutDashboard, TrendingUp, Target, Calendar, Briefcase, Settings as SettingsIcon, PieChart } from 'lucide-react';
 import Dashboard from './pages/Dashboard';
 import Trades from './pages/Trades';
 import Options from './pages/Options';
 import Snapshots from './pages/Snapshots';
-import Holdings from './pages/Holdings';
+import Allocations from './pages/Allocations';
 import Settings from './pages/Settings';
 import { cn } from './lib/utils';
 
 const NAV_ITEMS = [
     { path: '/', label: 'Dashboard', icon: LayoutDashboard },
-    { path: '/holdings', label: 'Holdings', icon: Briefcase },
+    { path: '/allocations', label: 'Allocation', icon: PieChart },
     { path: '/trades', label: 'Trades', icon: TrendingUp },
     { path: '/options', label: 'Options', icon: Target },
     { path: '/snapshots', label: 'Snapshots', icon: Calendar },
@@ -64,7 +64,7 @@ function App() {
                 <main className="ml-64 p-8">
                     <Routes>
                         <Route path="/" element={<Dashboard />} />
-                        <Route path="/holdings" element={<Holdings />} />
+                        <Route path="/allocations" element={<Allocations />} />
                         <Route path="/trades" element={<Trades />} />
                         <Route path="/options" element={<Options />} />
                         <Route path="/snapshots" element={<Snapshots />} />
