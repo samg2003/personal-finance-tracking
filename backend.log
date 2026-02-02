@@ -1,0 +1,1297 @@
+INFO:     Will watch for changes in these directories: ['/Users/sambhavgupta/Desktop/adhoc_code/stock_analysis/backend']
+INFO:     Uvicorn running on http://0.0.0.0:8000 (Press CTRL+C to quit)
+INFO:     Started reloader process [24161] using WatchFiles
+/Users/sambhavgupta/Library/Python/3.9/lib/python/site-packages/urllib3/__init__.py:35: NotOpenSSLWarning: urllib3 v2 only supports OpenSSL 1.1.1+, currently the 'ssl' module is compiled with 'LibreSSL 2.8.3'. See: https://github.com/urllib3/urllib3/issues/3020
+  warnings.warn(
+INFO:     Started server process [24221]
+INFO:     Waiting for application startup.
+INFO:     Application startup complete.
+WARNING:  WatchFiles detected changes in 'routers/bulk.py'. Reloading...
+INFO:     Shutting down
+INFO:     Waiting for application shutdown.
+INFO:     Application shutdown complete.
+INFO:     Finished server process [24221]
+/Users/sambhavgupta/Library/Python/3.9/lib/python/site-packages/urllib3/__init__.py:35: NotOpenSSLWarning: urllib3 v2 only supports OpenSSL 1.1.1+, currently the 'ssl' module is compiled with 'LibreSSL 2.8.3'. See: https://github.com/urllib3/urllib3/issues/3020
+  warnings.warn(
+INFO:     Started server process [24240]
+INFO:     Waiting for application startup.
+INFO:     Application startup complete.
+INFO:     127.0.0.1:53679 - "GET /dashboard/summary HTTP/1.1" 500 Internal Server Error
+ERROR:    Exception in ASGI application
+Traceback (most recent call last):
+  File "/Users/sambhavgupta/Library/Python/3.9/lib/python/site-packages/sqlalchemy/engine/base.py", line 1969, in _exec_single_context
+    self.dialect.do_execute(
+  File "/Users/sambhavgupta/Library/Python/3.9/lib/python/site-packages/sqlalchemy/engine/default.py", line 922, in do_execute
+    cursor.execute(statement, parameters)
+sqlite3.OperationalError: no such column: monthly_snapshots.snapshot_details
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "/Users/sambhavgupta/Library/Python/3.9/lib/python/site-packages/uvicorn/protocols/http/httptools_impl.py", line 419, in run_asgi
+    result = await app(  # type: ignore[func-returns-value]
+  File "/Users/sambhavgupta/Library/Python/3.9/lib/python/site-packages/uvicorn/middleware/proxy_headers.py", line 84, in __call__
+    return await self.app(scope, receive, send)
+  File "/Users/sambhavgupta/Library/Python/3.9/lib/python/site-packages/fastapi/applications.py", line 1054, in __call__
+    await super().__call__(scope, receive, send)
+  File "/Users/sambhavgupta/Library/Python/3.9/lib/python/site-packages/starlette/applications.py", line 123, in __call__
+    await self.middleware_stack(scope, receive, send)
+  File "/Users/sambhavgupta/Library/Python/3.9/lib/python/site-packages/starlette/middleware/errors.py", line 186, in __call__
+    raise exc
+  File "/Users/sambhavgupta/Library/Python/3.9/lib/python/site-packages/starlette/middleware/errors.py", line 164, in __call__
+    await self.app(scope, receive, _send)
+  File "/Users/sambhavgupta/Library/Python/3.9/lib/python/site-packages/starlette/middleware/cors.py", line 83, in __call__
+    await self.app(scope, receive, send)
+  File "/Users/sambhavgupta/Library/Python/3.9/lib/python/site-packages/starlette/middleware/exceptions.py", line 62, in __call__
+    await wrap_app_handling_exceptions(self.app, conn)(scope, receive, send)
+  File "/Users/sambhavgupta/Library/Python/3.9/lib/python/site-packages/starlette/_exception_handler.py", line 64, in wrapped_app
+    raise exc
+  File "/Users/sambhavgupta/Library/Python/3.9/lib/python/site-packages/starlette/_exception_handler.py", line 53, in wrapped_app
+    await app(scope, receive, sender)
+  File "/Users/sambhavgupta/Library/Python/3.9/lib/python/site-packages/starlette/routing.py", line 762, in __call__
+    await self.middleware_stack(scope, receive, send)
+  File "/Users/sambhavgupta/Library/Python/3.9/lib/python/site-packages/starlette/routing.py", line 782, in app
+    await route.handle(scope, receive, send)
+  File "/Users/sambhavgupta/Library/Python/3.9/lib/python/site-packages/starlette/routing.py", line 297, in handle
+    await self.app(scope, receive, send)
+  File "/Users/sambhavgupta/Library/Python/3.9/lib/python/site-packages/starlette/routing.py", line 77, in app
+    await wrap_app_handling_exceptions(app, request)(scope, receive, send)
+  File "/Users/sambhavgupta/Library/Python/3.9/lib/python/site-packages/starlette/_exception_handler.py", line 64, in wrapped_app
+    raise exc
+  File "/Users/sambhavgupta/Library/Python/3.9/lib/python/site-packages/starlette/_exception_handler.py", line 53, in wrapped_app
+    await app(scope, receive, sender)
+  File "/Users/sambhavgupta/Library/Python/3.9/lib/python/site-packages/starlette/routing.py", line 72, in app
+    response = await func(request)
+  File "/Users/sambhavgupta/Library/Python/3.9/lib/python/site-packages/fastapi/routing.py", line 299, in app
+    raise e
+  File "/Users/sambhavgupta/Library/Python/3.9/lib/python/site-packages/fastapi/routing.py", line 294, in app
+    raw_response = await run_endpoint_function(
+  File "/Users/sambhavgupta/Library/Python/3.9/lib/python/site-packages/fastapi/routing.py", line 193, in run_endpoint_function
+    return await run_in_threadpool(dependant.call, **values)
+  File "/Users/sambhavgupta/Library/Python/3.9/lib/python/site-packages/starlette/concurrency.py", line 40, in run_in_threadpool
+    return await anyio.to_thread.run_sync(func, *args)
+  File "/Users/sambhavgupta/Library/Python/3.9/lib/python/site-packages/anyio/to_thread.py", line 63, in run_sync
+    return await get_async_backend().run_sync_in_worker_thread(
+  File "/Users/sambhavgupta/Library/Python/3.9/lib/python/site-packages/anyio/_backends/_asyncio.py", line 2502, in run_sync_in_worker_thread
+    return await future
+  File "/Users/sambhavgupta/Library/Python/3.9/lib/python/site-packages/anyio/_backends/_asyncio.py", line 986, in run
+    result = context.run(func, *args)
+  File "/Users/sambhavgupta/Desktop/adhoc_code/stock_analysis/backend/main.py", line 68, in get_dashboard_summary
+    latest_snapshot = db.query(MonthlySnapshot).order_by(
+  File "/Users/sambhavgupta/Library/Python/3.9/lib/python/site-packages/sqlalchemy/orm/query.py", line 2748, in first
+    return self.limit(1)._iter().first()  # type: ignore
+  File "/Users/sambhavgupta/Library/Python/3.9/lib/python/site-packages/sqlalchemy/orm/query.py", line 2847, in _iter
+    result: Union[ScalarResult[_T], Result[_T]] = self.session.execute(
+  File "/Users/sambhavgupta/Library/Python/3.9/lib/python/site-packages/sqlalchemy/orm/session.py", line 2308, in execute
+    return self._execute_internal(
+  File "/Users/sambhavgupta/Library/Python/3.9/lib/python/site-packages/sqlalchemy/orm/session.py", line 2190, in _execute_internal
+    result: Result[Any] = compile_state_cls.orm_execute_statement(
+  File "/Users/sambhavgupta/Library/Python/3.9/lib/python/site-packages/sqlalchemy/orm/context.py", line 293, in orm_execute_statement
+    result = conn.execute(
+  File "/Users/sambhavgupta/Library/Python/3.9/lib/python/site-packages/sqlalchemy/engine/base.py", line 1416, in execute
+    return meth(
+  File "/Users/sambhavgupta/Library/Python/3.9/lib/python/site-packages/sqlalchemy/sql/elements.py", line 517, in _execute_on_connection
+    return connection._execute_clauseelement(
+  File "/Users/sambhavgupta/Library/Python/3.9/lib/python/site-packages/sqlalchemy/engine/base.py", line 1639, in _execute_clauseelement
+    ret = self._execute_context(
+  File "/Users/sambhavgupta/Library/Python/3.9/lib/python/site-packages/sqlalchemy/engine/base.py", line 1848, in _execute_context
+    return self._exec_single_context(
+  File "/Users/sambhavgupta/Library/Python/3.9/lib/python/site-packages/sqlalchemy/engine/base.py", line 1988, in _exec_single_context
+    self._handle_dbapi_exception(
+  File "/Users/sambhavgupta/Library/Python/3.9/lib/python/site-packages/sqlalchemy/engine/base.py", line 2344, in _handle_dbapi_exception
+    raise sqlalchemy_exception.with_traceback(exc_info[2]) from e
+  File "/Users/sambhavgupta/Library/Python/3.9/lib/python/site-packages/sqlalchemy/engine/base.py", line 1969, in _exec_single_context
+    self.dialect.do_execute(
+  File "/Users/sambhavgupta/Library/Python/3.9/lib/python/site-packages/sqlalchemy/engine/default.py", line 922, in do_execute
+    cursor.execute(statement, parameters)
+sqlalchemy.exc.OperationalError: (sqlite3.OperationalError) no such column: monthly_snapshots.snapshot_details
+[SQL: SELECT monthly_snapshots.id AS monthly_snapshots_id, monthly_snapshots.snapshot_date AS monthly_snapshots_snapshot_date, monthly_snapshots.total_stocks_value AS monthly_snapshots_total_stocks_value, monthly_snapshots.total_options_value AS monthly_snapshots_total_options_value, monthly_snapshots.total_bonds_value AS monthly_snapshots_total_bonds_value, monthly_snapshots.cash_balance AS monthly_snapshots_cash_balance, monthly_snapshots.total_portfolio_value AS monthly_snapshots_total_portfolio_value, monthly_snapshots.snapshot_details AS monthly_snapshots_snapshot_details, monthly_snapshots.notes AS monthly_snapshots_notes 
+FROM monthly_snapshots ORDER BY monthly_snapshots.snapshot_date DESC
+ LIMIT ? OFFSET ?]
+[parameters: (1, 0)]
+(Background on this error at: https://sqlalche.me/e/20/e3q8)
+INFO:     127.0.0.1:53680 - "GET /dashboard/expiring HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53684 - "GET /dashboard/summary HTTP/1.1" 500 Internal Server Error
+ERROR:    Exception in ASGI application
+Traceback (most recent call last):
+  File "/Users/sambhavgupta/Library/Python/3.9/lib/python/site-packages/sqlalchemy/engine/base.py", line 1969, in _exec_single_context
+    self.dialect.do_execute(
+  File "/Users/sambhavgupta/Library/Python/3.9/lib/python/site-packages/sqlalchemy/engine/default.py", line 922, in do_execute
+    cursor.execute(statement, parameters)
+sqlite3.OperationalError: no such column: monthly_snapshots.snapshot_details
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "/Users/sambhavgupta/Library/Python/3.9/lib/python/site-packages/uvicorn/protocols/http/httptools_impl.py", line 419, in run_asgi
+    result = await app(  # type: ignore[func-returns-value]
+  File "/Users/sambhavgupta/Library/Python/3.9/lib/python/site-packages/uvicorn/middleware/proxy_headers.py", line 84, in __call__
+    return await self.app(scope, receive, send)
+  File "/Users/sambhavgupta/Library/Python/3.9/lib/python/site-packages/fastapi/applications.py", line 1054, in __call__
+    await super().__call__(scope, receive, send)
+  File "/Users/sambhavgupta/Library/Python/3.9/lib/python/site-packages/starlette/applications.py", line 123, in __call__
+    await self.middleware_stack(scope, receive, send)
+  File "/Users/sambhavgupta/Library/Python/3.9/lib/python/site-packages/starlette/middleware/errors.py", line 186, in __call__
+    raise exc
+  File "/Users/sambhavgupta/Library/Python/3.9/lib/python/site-packages/starlette/middleware/errors.py", line 164, in __call__
+    await self.app(scope, receive, _send)
+  File "/Users/sambhavgupta/Library/Python/3.9/lib/python/site-packages/starlette/middleware/cors.py", line 83, in __call__
+    await self.app(scope, receive, send)
+  File "/Users/sambhavgupta/Library/Python/3.9/lib/python/site-packages/starlette/middleware/exceptions.py", line 62, in __call__
+    await wrap_app_handling_exceptions(self.app, conn)(scope, receive, send)
+  File "/Users/sambhavgupta/Library/Python/3.9/lib/python/site-packages/starlette/_exception_handler.py", line 64, in wrapped_app
+    raise exc
+  File "/Users/sambhavgupta/Library/Python/3.9/lib/python/site-packages/starlette/_exception_handler.py", line 53, in wrapped_app
+    await app(scope, receive, sender)
+  File "/Users/sambhavgupta/Library/Python/3.9/lib/python/site-packages/starlette/routing.py", line 762, in __call__
+    await self.middleware_stack(scope, receive, send)
+  File "/Users/sambhavgupta/Library/Python/3.9/lib/python/site-packages/starlette/routing.py", line 782, in app
+    await route.handle(scope, receive, send)
+  File "/Users/sambhavgupta/Library/Python/3.9/lib/python/site-packages/starlette/routing.py", line 297, in handle
+    await self.app(scope, receive, send)
+  File "/Users/sambhavgupta/Library/Python/3.9/lib/python/site-packages/starlette/routing.py", line 77, in app
+    await wrap_app_handling_exceptions(app, request)(scope, receive, send)
+  File "/Users/sambhavgupta/Library/Python/3.9/lib/python/site-packages/starlette/_exception_handler.py", line 64, in wrapped_app
+    raise exc
+  File "/Users/sambhavgupta/Library/Python/3.9/lib/python/site-packages/starlette/_exception_handler.py", line 53, in wrapped_app
+    await app(scope, receive, sender)
+  File "/Users/sambhavgupta/Library/Python/3.9/lib/python/site-packages/starlette/routing.py", line 72, in app
+    response = await func(request)
+  File "/Users/sambhavgupta/Library/Python/3.9/lib/python/site-packages/fastapi/routing.py", line 299, in app
+    raise e
+  File "/Users/sambhavgupta/Library/Python/3.9/lib/python/site-packages/fastapi/routing.py", line 294, in app
+    raw_response = await run_endpoint_function(
+  File "/Users/sambhavgupta/Library/Python/3.9/lib/python/site-packages/fastapi/routing.py", line 193, in run_endpoint_function
+    return await run_in_threadpool(dependant.call, **values)
+  File "/Users/sambhavgupta/Library/Python/3.9/lib/python/site-packages/starlette/concurrency.py", line 40, in run_in_threadpool
+    return await anyio.to_thread.run_sync(func, *args)
+  File "/Users/sambhavgupta/Library/Python/3.9/lib/python/site-packages/anyio/to_thread.py", line 63, in run_sync
+    return await get_async_backend().run_sync_in_worker_thread(
+  File "/Users/sambhavgupta/Library/Python/3.9/lib/python/site-packages/anyio/_backends/_asyncio.py", line 2502, in run_sync_in_worker_thread
+    return await future
+  File "/Users/sambhavgupta/Library/Python/3.9/lib/python/site-packages/anyio/_backends/_asyncio.py", line 986, in run
+    result = context.run(func, *args)
+  File "/Users/sambhavgupta/Desktop/adhoc_code/stock_analysis/backend/main.py", line 68, in get_dashboard_summary
+    latest_snapshot = db.query(MonthlySnapshot).order_by(
+  File "/Users/sambhavgupta/Library/Python/3.9/lib/python/site-packages/sqlalchemy/orm/query.py", line 2748, in first
+    return self.limit(1)._iter().first()  # type: ignore
+  File "/Users/sambhavgupta/Library/Python/3.9/lib/python/site-packages/sqlalchemy/orm/query.py", line 2847, in _iter
+    result: Union[ScalarResult[_T], Result[_T]] = self.session.execute(
+  File "/Users/sambhavgupta/Library/Python/3.9/lib/python/site-packages/sqlalchemy/orm/session.py", line 2308, in execute
+    return self._execute_internal(
+  File "/Users/sambhavgupta/Library/Python/3.9/lib/python/site-packages/sqlalchemy/orm/session.py", line 2190, in _execute_internal
+    result: Result[Any] = compile_state_cls.orm_execute_statement(
+  File "/Users/sambhavgupta/Library/Python/3.9/lib/python/site-packages/sqlalchemy/orm/context.py", line 293, in orm_execute_statement
+    result = conn.execute(
+  File "/Users/sambhavgupta/Library/Python/3.9/lib/python/site-packages/sqlalchemy/engine/base.py", line 1416, in execute
+    return meth(
+  File "/Users/sambhavgupta/Library/Python/3.9/lib/python/site-packages/sqlalchemy/sql/elements.py", line 517, in _execute_on_connection
+    return connection._execute_clauseelement(
+  File "/Users/sambhavgupta/Library/Python/3.9/lib/python/site-packages/sqlalchemy/engine/base.py", line 1639, in _execute_clauseelement
+    ret = self._execute_context(
+  File "/Users/sambhavgupta/Library/Python/3.9/lib/python/site-packages/sqlalchemy/engine/base.py", line 1848, in _execute_context
+    return self._exec_single_context(
+  File "/Users/sambhavgupta/Library/Python/3.9/lib/python/site-packages/sqlalchemy/engine/base.py", line 1988, in _exec_single_context
+    self._handle_dbapi_exception(
+  File "/Users/sambhavgupta/Library/Python/3.9/lib/python/site-packages/sqlalchemy/engine/base.py", line 2344, in _handle_dbapi_exception
+    raise sqlalchemy_exception.with_traceback(exc_info[2]) from e
+  File "/Users/sambhavgupta/Library/Python/3.9/lib/python/site-packages/sqlalchemy/engine/base.py", line 1969, in _exec_single_context
+    self.dialect.do_execute(
+  File "/Users/sambhavgupta/Library/Python/3.9/lib/python/site-packages/sqlalchemy/engine/default.py", line 922, in do_execute
+    cursor.execute(statement, parameters)
+sqlalchemy.exc.OperationalError: (sqlite3.OperationalError) no such column: monthly_snapshots.snapshot_details
+[SQL: SELECT monthly_snapshots.id AS monthly_snapshots_id, monthly_snapshots.snapshot_date AS monthly_snapshots_snapshot_date, monthly_snapshots.total_stocks_value AS monthly_snapshots_total_stocks_value, monthly_snapshots.total_options_value AS monthly_snapshots_total_options_value, monthly_snapshots.total_bonds_value AS monthly_snapshots_total_bonds_value, monthly_snapshots.cash_balance AS monthly_snapshots_cash_balance, monthly_snapshots.total_portfolio_value AS monthly_snapshots_total_portfolio_value, monthly_snapshots.snapshot_details AS monthly_snapshots_snapshot_details, monthly_snapshots.notes AS monthly_snapshots_notes 
+FROM monthly_snapshots ORDER BY monthly_snapshots.snapshot_date DESC
+ LIMIT ? OFFSET ?]
+[parameters: (1, 0)]
+(Background on this error at: https://sqlalche.me/e/20/e3q8)
+INFO:     127.0.0.1:53681 - "GET /benchmark/comparison HTTP/1.1" 500 Internal Server Error
+ERROR:    Exception in ASGI application
+Traceback (most recent call last):
+  File "/Users/sambhavgupta/Library/Python/3.9/lib/python/site-packages/sqlalchemy/engine/base.py", line 1969, in _exec_single_context
+    self.dialect.do_execute(
+  File "/Users/sambhavgupta/Library/Python/3.9/lib/python/site-packages/sqlalchemy/engine/default.py", line 922, in do_execute
+    cursor.execute(statement, parameters)
+sqlite3.OperationalError: no such column: monthly_snapshots.snapshot_details
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "/Users/sambhavgupta/Library/Python/3.9/lib/python/site-packages/uvicorn/protocols/http/httptools_impl.py", line 419, in run_asgi
+    result = await app(  # type: ignore[func-returns-value]
+  File "/Users/sambhavgupta/Library/Python/3.9/lib/python/site-packages/uvicorn/middleware/proxy_headers.py", line 84, in __call__
+    return await self.app(scope, receive, send)
+  File "/Users/sambhavgupta/Library/Python/3.9/lib/python/site-packages/fastapi/applications.py", line 1054, in __call__
+    await super().__call__(scope, receive, send)
+  File "/Users/sambhavgupta/Library/Python/3.9/lib/python/site-packages/starlette/applications.py", line 123, in __call__
+    await self.middleware_stack(scope, receive, send)
+  File "/Users/sambhavgupta/Library/Python/3.9/lib/python/site-packages/starlette/middleware/errors.py", line 186, in __call__
+    raise exc
+  File "/Users/sambhavgupta/Library/Python/3.9/lib/python/site-packages/starlette/middleware/errors.py", line 164, in __call__
+    await self.app(scope, receive, _send)
+  File "/Users/sambhavgupta/Library/Python/3.9/lib/python/site-packages/starlette/middleware/cors.py", line 83, in __call__
+    await self.app(scope, receive, send)
+  File "/Users/sambhavgupta/Library/Python/3.9/lib/python/site-packages/starlette/middleware/exceptions.py", line 62, in __call__
+    await wrap_app_handling_exceptions(self.app, conn)(scope, receive, send)
+  File "/Users/sambhavgupta/Library/Python/3.9/lib/python/site-packages/starlette/_exception_handler.py", line 64, in wrapped_app
+    raise exc
+  File "/Users/sambhavgupta/Library/Python/3.9/lib/python/site-packages/starlette/_exception_handler.py", line 53, in wrapped_app
+    await app(scope, receive, sender)
+  File "/Users/sambhavgupta/Library/Python/3.9/lib/python/site-packages/starlette/routing.py", line 762, in __call__
+    await self.middleware_stack(scope, receive, send)
+  File "/Users/sambhavgupta/Library/Python/3.9/lib/python/site-packages/starlette/routing.py", line 782, in app
+    await route.handle(scope, receive, send)
+  File "/Users/sambhavgupta/Library/Python/3.9/lib/python/site-packages/starlette/routing.py", line 297, in handle
+    await self.app(scope, receive, send)
+  File "/Users/sambhavgupta/Library/Python/3.9/lib/python/site-packages/starlette/routing.py", line 77, in app
+    await wrap_app_handling_exceptions(app, request)(scope, receive, send)
+  File "/Users/sambhavgupta/Library/Python/3.9/lib/python/site-packages/starlette/_exception_handler.py", line 64, in wrapped_app
+    raise exc
+  File "/Users/sambhavgupta/Library/Python/3.9/lib/python/site-packages/starlette/_exception_handler.py", line 53, in wrapped_app
+    await app(scope, receive, sender)
+  File "/Users/sambhavgupta/Library/Python/3.9/lib/python/site-packages/starlette/routing.py", line 72, in app
+    response = await func(request)
+  File "/Users/sambhavgupta/Library/Python/3.9/lib/python/site-packages/fastapi/routing.py", line 299, in app
+    raise e
+  File "/Users/sambhavgupta/Library/Python/3.9/lib/python/site-packages/fastapi/routing.py", line 294, in app
+    raw_response = await run_endpoint_function(
+  File "/Users/sambhavgupta/Library/Python/3.9/lib/python/site-packages/fastapi/routing.py", line 193, in run_endpoint_function
+    return await run_in_threadpool(dependant.call, **values)
+  File "/Users/sambhavgupta/Library/Python/3.9/lib/python/site-packages/starlette/concurrency.py", line 40, in run_in_threadpool
+    return await anyio.to_thread.run_sync(func, *args)
+  File "/Users/sambhavgupta/Library/Python/3.9/lib/python/site-packages/anyio/to_thread.py", line 63, in run_sync
+    return await get_async_backend().run_sync_in_worker_thread(
+  File "/Users/sambhavgupta/Library/Python/3.9/lib/python/site-packages/anyio/_backends/_asyncio.py", line 2502, in run_sync_in_worker_thread
+    return await future
+  File "/Users/sambhavgupta/Library/Python/3.9/lib/python/site-packages/anyio/_backends/_asyncio.py", line 986, in run
+    result = context.run(func, *args)
+  File "/Users/sambhavgupta/Desktop/adhoc_code/stock_analysis/backend/routers/benchmark.py", line 25, in get_benchmark_comparison
+    data = get_comparison_data(db)
+  File "/Users/sambhavgupta/Desktop/adhoc_code/stock_analysis/backend/services/benchmark_service.py", line 182, in get_comparison_data
+    snapshots = db.query(MonthlySnapshot).order_by(MonthlySnapshot.snapshot_date).all()
+  File "/Users/sambhavgupta/Library/Python/3.9/lib/python/site-packages/sqlalchemy/orm/query.py", line 2693, in all
+    return self._iter().all()  # type: ignore
+  File "/Users/sambhavgupta/Library/Python/3.9/lib/python/site-packages/sqlalchemy/orm/query.py", line 2847, in _iter
+    result: Union[ScalarResult[_T], Result[_T]] = self.session.execute(
+  File "/Users/sambhavgupta/Library/Python/3.9/lib/python/site-packages/sqlalchemy/orm/session.py", line 2308, in execute
+    return self._execute_internal(
+  File "/Users/sambhavgupta/Library/Python/3.9/lib/python/site-packages/sqlalchemy/orm/session.py", line 2190, in _execute_internal
+    result: Result[Any] = compile_state_cls.orm_execute_statement(
+  File "/Users/sambhavgupta/Library/Python/3.9/lib/python/site-packages/sqlalchemy/orm/context.py", line 293, in orm_execute_statement
+    result = conn.execute(
+  File "/Users/sambhavgupta/Library/Python/3.9/lib/python/site-packages/sqlalchemy/engine/base.py", line 1416, in execute
+    return meth(
+  File "/Users/sambhavgupta/Library/Python/3.9/lib/python/site-packages/sqlalchemy/sql/elements.py", line 517, in _execute_on_connection
+    return connection._execute_clauseelement(
+  File "/Users/sambhavgupta/Library/Python/3.9/lib/python/site-packages/sqlalchemy/engine/base.py", line 1639, in _execute_clauseelement
+    ret = self._execute_context(
+  File "/Users/sambhavgupta/Library/Python/3.9/lib/python/site-packages/sqlalchemy/engine/base.py", line 1848, in _execute_context
+    return self._exec_single_context(
+  File "/Users/sambhavgupta/Library/Python/3.9/lib/python/site-packages/sqlalchemy/engine/base.py", line 1988, in _exec_single_context
+    self._handle_dbapi_exception(
+  File "/Users/sambhavgupta/Library/Python/3.9/lib/python/site-packages/sqlalchemy/engine/base.py", line 2344, in _handle_dbapi_exception
+    raise sqlalchemy_exception.with_traceback(exc_info[2]) from e
+  File "/Users/sambhavgupta/Library/Python/3.9/lib/python/site-packages/sqlalchemy/engine/base.py", line 1969, in _exec_single_context
+    self.dialect.do_execute(
+  File "/Users/sambhavgupta/Library/Python/3.9/lib/python/site-packages/sqlalchemy/engine/default.py", line 922, in do_execute
+    cursor.execute(statement, parameters)
+sqlalchemy.exc.OperationalError: (sqlite3.OperationalError) no such column: monthly_snapshots.snapshot_details
+[SQL: SELECT monthly_snapshots.id AS monthly_snapshots_id, monthly_snapshots.snapshot_date AS monthly_snapshots_snapshot_date, monthly_snapshots.total_stocks_value AS monthly_snapshots_total_stocks_value, monthly_snapshots.total_options_value AS monthly_snapshots_total_options_value, monthly_snapshots.total_bonds_value AS monthly_snapshots_total_bonds_value, monthly_snapshots.cash_balance AS monthly_snapshots_cash_balance, monthly_snapshots.total_portfolio_value AS monthly_snapshots_total_portfolio_value, monthly_snapshots.snapshot_details AS monthly_snapshots_snapshot_details, monthly_snapshots.notes AS monthly_snapshots_notes 
+FROM monthly_snapshots ORDER BY monthly_snapshots.snapshot_date]
+(Background on this error at: https://sqlalche.me/e/20/e3q8)
+INFO:     127.0.0.1:53686 - "GET /dashboard/expiring HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53682 - "GET /stocks/trades/recent?limit=5 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53690 - "GET /benchmark/comparison HTTP/1.1" 500 Internal Server Error
+ERROR:    Exception in ASGI application
+Traceback (most recent call last):
+  File "/Users/sambhavgupta/Library/Python/3.9/lib/python/site-packages/sqlalchemy/engine/base.py", line 1969, in _exec_single_context
+    self.dialect.do_execute(
+  File "/Users/sambhavgupta/Library/Python/3.9/lib/python/site-packages/sqlalchemy/engine/default.py", line 922, in do_execute
+    cursor.execute(statement, parameters)
+sqlite3.OperationalError: no such column: monthly_snapshots.snapshot_details
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "/Users/sambhavgupta/Library/Python/3.9/lib/python/site-packages/uvicorn/protocols/http/httptools_impl.py", line 419, in run_asgi
+    result = await app(  # type: ignore[func-returns-value]
+  File "/Users/sambhavgupta/Library/Python/3.9/lib/python/site-packages/uvicorn/middleware/proxy_headers.py", line 84, in __call__
+    return await self.app(scope, receive, send)
+  File "/Users/sambhavgupta/Library/Python/3.9/lib/python/site-packages/fastapi/applications.py", line 1054, in __call__
+    await super().__call__(scope, receive, send)
+  File "/Users/sambhavgupta/Library/Python/3.9/lib/python/site-packages/starlette/applications.py", line 123, in __call__
+    await self.middleware_stack(scope, receive, send)
+  File "/Users/sambhavgupta/Library/Python/3.9/lib/python/site-packages/starlette/middleware/errors.py", line 186, in __call__
+    raise exc
+  File "/Users/sambhavgupta/Library/Python/3.9/lib/python/site-packages/starlette/middleware/errors.py", line 164, in __call__
+    await self.app(scope, receive, _send)
+  File "/Users/sambhavgupta/Library/Python/3.9/lib/python/site-packages/starlette/middleware/cors.py", line 83, in __call__
+    await self.app(scope, receive, send)
+  File "/Users/sambhavgupta/Library/Python/3.9/lib/python/site-packages/starlette/middleware/exceptions.py", line 62, in __call__
+    await wrap_app_handling_exceptions(self.app, conn)(scope, receive, send)
+  File "/Users/sambhavgupta/Library/Python/3.9/lib/python/site-packages/starlette/_exception_handler.py", line 64, in wrapped_app
+    raise exc
+  File "/Users/sambhavgupta/Library/Python/3.9/lib/python/site-packages/starlette/_exception_handler.py", line 53, in wrapped_app
+    await app(scope, receive, sender)
+  File "/Users/sambhavgupta/Library/Python/3.9/lib/python/site-packages/starlette/routing.py", line 762, in __call__
+    await self.middleware_stack(scope, receive, send)
+  File "/Users/sambhavgupta/Library/Python/3.9/lib/python/site-packages/starlette/routing.py", line 782, in app
+    await route.handle(scope, receive, send)
+  File "/Users/sambhavgupta/Library/Python/3.9/lib/python/site-packages/starlette/routing.py", line 297, in handle
+    await self.app(scope, receive, send)
+  File "/Users/sambhavgupta/Library/Python/3.9/lib/python/site-packages/starlette/routing.py", line 77, in app
+    await wrap_app_handling_exceptions(app, request)(scope, receive, send)
+  File "/Users/sambhavgupta/Library/Python/3.9/lib/python/site-packages/starlette/_exception_handler.py", line 64, in wrapped_app
+    raise exc
+  File "/Users/sambhavgupta/Library/Python/3.9/lib/python/site-packages/starlette/_exception_handler.py", line 53, in wrapped_app
+    await app(scope, receive, sender)
+  File "/Users/sambhavgupta/Library/Python/3.9/lib/python/site-packages/starlette/routing.py", line 72, in app
+    response = await func(request)
+  File "/Users/sambhavgupta/Library/Python/3.9/lib/python/site-packages/fastapi/routing.py", line 299, in app
+    raise e
+  File "/Users/sambhavgupta/Library/Python/3.9/lib/python/site-packages/fastapi/routing.py", line 294, in app
+    raw_response = await run_endpoint_function(
+  File "/Users/sambhavgupta/Library/Python/3.9/lib/python/site-packages/fastapi/routing.py", line 193, in run_endpoint_function
+    return await run_in_threadpool(dependant.call, **values)
+  File "/Users/sambhavgupta/Library/Python/3.9/lib/python/site-packages/starlette/concurrency.py", line 40, in run_in_threadpool
+    return await anyio.to_thread.run_sync(func, *args)
+  File "/Users/sambhavgupta/Library/Python/3.9/lib/python/site-packages/anyio/to_thread.py", line 63, in run_sync
+    return await get_async_backend().run_sync_in_worker_thread(
+  File "/Users/sambhavgupta/Library/Python/3.9/lib/python/site-packages/anyio/_backends/_asyncio.py", line 2502, in run_sync_in_worker_thread
+    return await future
+  File "/Users/sambhavgupta/Library/Python/3.9/lib/python/site-packages/anyio/_backends/_asyncio.py", line 986, in run
+    result = context.run(func, *args)
+  File "/Users/sambhavgupta/Desktop/adhoc_code/stock_analysis/backend/routers/benchmark.py", line 25, in get_benchmark_comparison
+    data = get_comparison_data(db)
+  File "/Users/sambhavgupta/Desktop/adhoc_code/stock_analysis/backend/services/benchmark_service.py", line 182, in get_comparison_data
+    snapshots = db.query(MonthlySnapshot).order_by(MonthlySnapshot.snapshot_date).all()
+  File "/Users/sambhavgupta/Library/Python/3.9/lib/python/site-packages/sqlalchemy/orm/query.py", line 2693, in all
+    return self._iter().all()  # type: ignore
+  File "/Users/sambhavgupta/Library/Python/3.9/lib/python/site-packages/sqlalchemy/orm/query.py", line 2847, in _iter
+    result: Union[ScalarResult[_T], Result[_T]] = self.session.execute(
+  File "/Users/sambhavgupta/Library/Python/3.9/lib/python/site-packages/sqlalchemy/orm/session.py", line 2308, in execute
+    return self._execute_internal(
+  File "/Users/sambhavgupta/Library/Python/3.9/lib/python/site-packages/sqlalchemy/orm/session.py", line 2190, in _execute_internal
+    result: Result[Any] = compile_state_cls.orm_execute_statement(
+  File "/Users/sambhavgupta/Library/Python/3.9/lib/python/site-packages/sqlalchemy/orm/context.py", line 293, in orm_execute_statement
+    result = conn.execute(
+  File "/Users/sambhavgupta/Library/Python/3.9/lib/python/site-packages/sqlalchemy/engine/base.py", line 1416, in execute
+    return meth(
+  File "/Users/sambhavgupta/Library/Python/3.9/lib/python/site-packages/sqlalchemy/sql/elements.py", line 517, in _execute_on_connection
+    return connection._execute_clauseelement(
+  File "/Users/sambhavgupta/Library/Python/3.9/lib/python/site-packages/sqlalchemy/engine/base.py", line 1639, in _execute_clauseelement
+    ret = self._execute_context(
+  File "/Users/sambhavgupta/Library/Python/3.9/lib/python/site-packages/sqlalchemy/engine/base.py", line 1848, in _execute_context
+    return self._exec_single_context(
+  File "/Users/sambhavgupta/Library/Python/3.9/lib/python/site-packages/sqlalchemy/engine/base.py", line 1988, in _exec_single_context
+    self._handle_dbapi_exception(
+  File "/Users/sambhavgupta/Library/Python/3.9/lib/python/site-packages/sqlalchemy/engine/base.py", line 2344, in _handle_dbapi_exception
+    raise sqlalchemy_exception.with_traceback(exc_info[2]) from e
+  File "/Users/sambhavgupta/Library/Python/3.9/lib/python/site-packages/sqlalchemy/engine/base.py", line 1969, in _exec_single_context
+    self.dialect.do_execute(
+  File "/Users/sambhavgupta/Library/Python/3.9/lib/python/site-packages/sqlalchemy/engine/default.py", line 922, in do_execute
+    cursor.execute(statement, parameters)
+sqlalchemy.exc.OperationalError: (sqlite3.OperationalError) no such column: monthly_snapshots.snapshot_details
+[SQL: SELECT monthly_snapshots.id AS monthly_snapshots_id, monthly_snapshots.snapshot_date AS monthly_snapshots_snapshot_date, monthly_snapshots.total_stocks_value AS monthly_snapshots_total_stocks_value, monthly_snapshots.total_options_value AS monthly_snapshots_total_options_value, monthly_snapshots.total_bonds_value AS monthly_snapshots_total_bonds_value, monthly_snapshots.cash_balance AS monthly_snapshots_cash_balance, monthly_snapshots.total_portfolio_value AS monthly_snapshots_total_portfolio_value, monthly_snapshots.snapshot_details AS monthly_snapshots_snapshot_details, monthly_snapshots.notes AS monthly_snapshots_notes 
+FROM monthly_snapshots ORDER BY monthly_snapshots.snapshot_date]
+(Background on this error at: https://sqlalche.me/e/20/e3q8)
+INFO:     127.0.0.1:53692 - "GET /stocks/trades/recent?limit=5 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53736 - "GET /dashboard/summary HTTP/1.1" 500 Internal Server Error
+ERROR:    Exception in ASGI application
+Traceback (most recent call last):
+  File "/Users/sambhavgupta/Library/Python/3.9/lib/python/site-packages/sqlalchemy/engine/base.py", line 1969, in _exec_single_context
+    self.dialect.do_execute(
+  File "/Users/sambhavgupta/Library/Python/3.9/lib/python/site-packages/sqlalchemy/engine/default.py", line 922, in do_execute
+    cursor.execute(statement, parameters)
+sqlite3.OperationalError: no such column: monthly_snapshots.snapshot_details
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "/Users/sambhavgupta/Library/Python/3.9/lib/python/site-packages/uvicorn/protocols/http/httptools_impl.py", line 419, in run_asgi
+    result = await app(  # type: ignore[func-returns-value]
+  File "/Users/sambhavgupta/Library/Python/3.9/lib/python/site-packages/uvicorn/middleware/proxy_headers.py", line 84, in __call__
+    return await self.app(scope, receive, send)
+  File "/Users/sambhavgupta/Library/Python/3.9/lib/python/site-packages/fastapi/applications.py", line 1054, in __call__
+    await super().__call__(scope, receive, send)
+  File "/Users/sambhavgupta/Library/Python/3.9/lib/python/site-packages/starlette/applications.py", line 123, in __call__
+    await self.middleware_stack(scope, receive, send)
+  File "/Users/sambhavgupta/Library/Python/3.9/lib/python/site-packages/starlette/middleware/errors.py", line 186, in __call__
+    raise exc
+  File "/Users/sambhavgupta/Library/Python/3.9/lib/python/site-packages/starlette/middleware/errors.py", line 164, in __call__
+    await self.app(scope, receive, _send)
+  File "/Users/sambhavgupta/Library/Python/3.9/lib/python/site-packages/starlette/middleware/cors.py", line 83, in __call__
+    await self.app(scope, receive, send)
+  File "/Users/sambhavgupta/Library/Python/3.9/lib/python/site-packages/starlette/middleware/exceptions.py", line 62, in __call__
+    await wrap_app_handling_exceptions(self.app, conn)(scope, receive, send)
+  File "/Users/sambhavgupta/Library/Python/3.9/lib/python/site-packages/starlette/_exception_handler.py", line 64, in wrapped_app
+    raise exc
+  File "/Users/sambhavgupta/Library/Python/3.9/lib/python/site-packages/starlette/_exception_handler.py", line 53, in wrapped_app
+    await app(scope, receive, sender)
+  File "/Users/sambhavgupta/Library/Python/3.9/lib/python/site-packages/starlette/routing.py", line 762, in __call__
+    await self.middleware_stack(scope, receive, send)
+  File "/Users/sambhavgupta/Library/Python/3.9/lib/python/site-packages/starlette/routing.py", line 782, in app
+    await route.handle(scope, receive, send)
+  File "/Users/sambhavgupta/Library/Python/3.9/lib/python/site-packages/starlette/routing.py", line 297, in handle
+    await self.app(scope, receive, send)
+  File "/Users/sambhavgupta/Library/Python/3.9/lib/python/site-packages/starlette/routing.py", line 77, in app
+    await wrap_app_handling_exceptions(app, request)(scope, receive, send)
+  File "/Users/sambhavgupta/Library/Python/3.9/lib/python/site-packages/starlette/_exception_handler.py", line 64, in wrapped_app
+    raise exc
+  File "/Users/sambhavgupta/Library/Python/3.9/lib/python/site-packages/starlette/_exception_handler.py", line 53, in wrapped_app
+    await app(scope, receive, sender)
+  File "/Users/sambhavgupta/Library/Python/3.9/lib/python/site-packages/starlette/routing.py", line 72, in app
+    response = await func(request)
+  File "/Users/sambhavgupta/Library/Python/3.9/lib/python/site-packages/fastapi/routing.py", line 299, in app
+    raise e
+  File "/Users/sambhavgupta/Library/Python/3.9/lib/python/site-packages/fastapi/routing.py", line 294, in app
+    raw_response = await run_endpoint_function(
+  File "/Users/sambhavgupta/Library/Python/3.9/lib/python/site-packages/fastapi/routing.py", line 193, in run_endpoint_function
+    return await run_in_threadpool(dependant.call, **values)
+  File "/Users/sambhavgupta/Library/Python/3.9/lib/python/site-packages/starlette/concurrency.py", line 40, in run_in_threadpool
+    return await anyio.to_thread.run_sync(func, *args)
+  File "/Users/sambhavgupta/Library/Python/3.9/lib/python/site-packages/anyio/to_thread.py", line 63, in run_sync
+    return await get_async_backend().run_sync_in_worker_thread(
+  File "/Users/sambhavgupta/Library/Python/3.9/lib/python/site-packages/anyio/_backends/_asyncio.py", line 2502, in run_sync_in_worker_thread
+    return await future
+  File "/Users/sambhavgupta/Library/Python/3.9/lib/python/site-packages/anyio/_backends/_asyncio.py", line 986, in run
+    result = context.run(func, *args)
+  File "/Users/sambhavgupta/Desktop/adhoc_code/stock_analysis/backend/main.py", line 68, in get_dashboard_summary
+    latest_snapshot = db.query(MonthlySnapshot).order_by(
+  File "/Users/sambhavgupta/Library/Python/3.9/lib/python/site-packages/sqlalchemy/orm/query.py", line 2748, in first
+    return self.limit(1)._iter().first()  # type: ignore
+  File "/Users/sambhavgupta/Library/Python/3.9/lib/python/site-packages/sqlalchemy/orm/query.py", line 2847, in _iter
+    result: Union[ScalarResult[_T], Result[_T]] = self.session.execute(
+  File "/Users/sambhavgupta/Library/Python/3.9/lib/python/site-packages/sqlalchemy/orm/session.py", line 2308, in execute
+    return self._execute_internal(
+  File "/Users/sambhavgupta/Library/Python/3.9/lib/python/site-packages/sqlalchemy/orm/session.py", line 2190, in _execute_internal
+    result: Result[Any] = compile_state_cls.orm_execute_statement(
+  File "/Users/sambhavgupta/Library/Python/3.9/lib/python/site-packages/sqlalchemy/orm/context.py", line 293, in orm_execute_statement
+    result = conn.execute(
+  File "/Users/sambhavgupta/Library/Python/3.9/lib/python/site-packages/sqlalchemy/engine/base.py", line 1416, in execute
+    return meth(
+  File "/Users/sambhavgupta/Library/Python/3.9/lib/python/site-packages/sqlalchemy/sql/elements.py", line 517, in _execute_on_connection
+    return connection._execute_clauseelement(
+  File "/Users/sambhavgupta/Library/Python/3.9/lib/python/site-packages/sqlalchemy/engine/base.py", line 1639, in _execute_clauseelement
+    ret = self._execute_context(
+  File "/Users/sambhavgupta/Library/Python/3.9/lib/python/site-packages/sqlalchemy/engine/base.py", line 1848, in _execute_context
+    return self._exec_single_context(
+  File "/Users/sambhavgupta/Library/Python/3.9/lib/python/site-packages/sqlalchemy/engine/base.py", line 1988, in _exec_single_context
+    self._handle_dbapi_exception(
+  File "/Users/sambhavgupta/Library/Python/3.9/lib/python/site-packages/sqlalchemy/engine/base.py", line 2344, in _handle_dbapi_exception
+    raise sqlalchemy_exception.with_traceback(exc_info[2]) from e
+  File "/Users/sambhavgupta/Library/Python/3.9/lib/python/site-packages/sqlalchemy/engine/base.py", line 1969, in _exec_single_context
+    self.dialect.do_execute(
+  File "/Users/sambhavgupta/Library/Python/3.9/lib/python/site-packages/sqlalchemy/engine/default.py", line 922, in do_execute
+    cursor.execute(statement, parameters)
+sqlalchemy.exc.OperationalError: (sqlite3.OperationalError) no such column: monthly_snapshots.snapshot_details
+[SQL: SELECT monthly_snapshots.id AS monthly_snapshots_id, monthly_snapshots.snapshot_date AS monthly_snapshots_snapshot_date, monthly_snapshots.total_stocks_value AS monthly_snapshots_total_stocks_value, monthly_snapshots.total_options_value AS monthly_snapshots_total_options_value, monthly_snapshots.total_bonds_value AS monthly_snapshots_total_bonds_value, monthly_snapshots.cash_balance AS monthly_snapshots_cash_balance, monthly_snapshots.total_portfolio_value AS monthly_snapshots_total_portfolio_value, monthly_snapshots.snapshot_details AS monthly_snapshots_snapshot_details, monthly_snapshots.notes AS monthly_snapshots_notes 
+FROM monthly_snapshots ORDER BY monthly_snapshots.snapshot_date DESC
+ LIMIT ? OFFSET ?]
+[parameters: (1, 0)]
+(Background on this error at: https://sqlalche.me/e/20/e3q8)
+INFO:     127.0.0.1:53739 - "GET /dashboard/summary HTTP/1.1" 500 Internal Server Error
+ERROR:    Exception in ASGI application
+Traceback (most recent call last):
+  File "/Users/sambhavgupta/Library/Python/3.9/lib/python/site-packages/sqlalchemy/engine/base.py", line 1969, in _exec_single_context
+    self.dialect.do_execute(
+  File "/Users/sambhavgupta/Library/Python/3.9/lib/python/site-packages/sqlalchemy/engine/default.py", line 922, in do_execute
+    cursor.execute(statement, parameters)
+sqlite3.OperationalError: no such column: monthly_snapshots.snapshot_details
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "/Users/sambhavgupta/Library/Python/3.9/lib/python/site-packages/uvicorn/protocols/http/httptools_impl.py", line 419, in run_asgi
+    result = await app(  # type: ignore[func-returns-value]
+  File "/Users/sambhavgupta/Library/Python/3.9/lib/python/site-packages/uvicorn/middleware/proxy_headers.py", line 84, in __call__
+    return await self.app(scope, receive, send)
+  File "/Users/sambhavgupta/Library/Python/3.9/lib/python/site-packages/fastapi/applications.py", line 1054, in __call__
+    await super().__call__(scope, receive, send)
+  File "/Users/sambhavgupta/Library/Python/3.9/lib/python/site-packages/starlette/applications.py", line 123, in __call__
+    await self.middleware_stack(scope, receive, send)
+  File "/Users/sambhavgupta/Library/Python/3.9/lib/python/site-packages/starlette/middleware/errors.py", line 186, in __call__
+    raise exc
+  File "/Users/sambhavgupta/Library/Python/3.9/lib/python/site-packages/starlette/middleware/errors.py", line 164, in __call__
+    await self.app(scope, receive, _send)
+  File "/Users/sambhavgupta/Library/Python/3.9/lib/python/site-packages/starlette/middleware/cors.py", line 83, in __call__
+    await self.app(scope, receive, send)
+  File "/Users/sambhavgupta/Library/Python/3.9/lib/python/site-packages/starlette/middleware/exceptions.py", line 62, in __call__
+    await wrap_app_handling_exceptions(self.app, conn)(scope, receive, send)
+  File "/Users/sambhavgupta/Library/Python/3.9/lib/python/site-packages/starlette/_exception_handler.py", line 64, in wrapped_app
+    raise exc
+  File "/Users/sambhavgupta/Library/Python/3.9/lib/python/site-packages/starlette/_exception_handler.py", line 53, in wrapped_app
+    await app(scope, receive, sender)
+  File "/Users/sambhavgupta/Library/Python/3.9/lib/python/site-packages/starlette/routing.py", line 762, in __call__
+    await self.middleware_stack(scope, receive, send)
+  File "/Users/sambhavgupta/Library/Python/3.9/lib/python/site-packages/starlette/routing.py", line 782, in app
+    await route.handle(scope, receive, send)
+  File "/Users/sambhavgupta/Library/Python/3.9/lib/python/site-packages/starlette/routing.py", line 297, in handle
+    await self.app(scope, receive, send)
+  File "/Users/sambhavgupta/Library/Python/3.9/lib/python/site-packages/starlette/routing.py", line 77, in app
+    await wrap_app_handling_exceptions(app, request)(scope, receive, send)
+  File "/Users/sambhavgupta/Library/Python/3.9/lib/python/site-packages/starlette/_exception_handler.py", line 64, in wrapped_app
+    raise exc
+  File "/Users/sambhavgupta/Library/Python/3.9/lib/python/site-packages/starlette/_exception_handler.py", line 53, in wrapped_app
+    await app(scope, receive, sender)
+  File "/Users/sambhavgupta/Library/Python/3.9/lib/python/site-packages/starlette/routing.py", line 72, in app
+    response = await func(request)
+  File "/Users/sambhavgupta/Library/Python/3.9/lib/python/site-packages/fastapi/routing.py", line 299, in app
+    raise e
+  File "/Users/sambhavgupta/Library/Python/3.9/lib/python/site-packages/fastapi/routing.py", line 294, in app
+    raw_response = await run_endpoint_function(
+  File "/Users/sambhavgupta/Library/Python/3.9/lib/python/site-packages/fastapi/routing.py", line 193, in run_endpoint_function
+    return await run_in_threadpool(dependant.call, **values)
+  File "/Users/sambhavgupta/Library/Python/3.9/lib/python/site-packages/starlette/concurrency.py", line 40, in run_in_threadpool
+    return await anyio.to_thread.run_sync(func, *args)
+  File "/Users/sambhavgupta/Library/Python/3.9/lib/python/site-packages/anyio/to_thread.py", line 63, in run_sync
+    return await get_async_backend().run_sync_in_worker_thread(
+  File "/Users/sambhavgupta/Library/Python/3.9/lib/python/site-packages/anyio/_backends/_asyncio.py", line 2502, in run_sync_in_worker_thread
+    return await future
+  File "/Users/sambhavgupta/Library/Python/3.9/lib/python/site-packages/anyio/_backends/_asyncio.py", line 986, in run
+    result = context.run(func, *args)
+  File "/Users/sambhavgupta/Desktop/adhoc_code/stock_analysis/backend/main.py", line 68, in get_dashboard_summary
+    latest_snapshot = db.query(MonthlySnapshot).order_by(
+  File "/Users/sambhavgupta/Library/Python/3.9/lib/python/site-packages/sqlalchemy/orm/query.py", line 2748, in first
+    return self.limit(1)._iter().first()  # type: ignore
+  File "/Users/sambhavgupta/Library/Python/3.9/lib/python/site-packages/sqlalchemy/orm/query.py", line 2847, in _iter
+    result: Union[ScalarResult[_T], Result[_T]] = self.session.execute(
+  File "/Users/sambhavgupta/Library/Python/3.9/lib/python/site-packages/sqlalchemy/orm/session.py", line 2308, in execute
+    return self._execute_internal(
+  File "/Users/sambhavgupta/Library/Python/3.9/lib/python/site-packages/sqlalchemy/orm/session.py", line 2190, in _execute_internal
+    result: Result[Any] = compile_state_cls.orm_execute_statement(
+  File "/Users/sambhavgupta/Library/Python/3.9/lib/python/site-packages/sqlalchemy/orm/context.py", line 293, in orm_execute_statement
+    result = conn.execute(
+  File "/Users/sambhavgupta/Library/Python/3.9/lib/python/site-packages/sqlalchemy/engine/base.py", line 1416, in execute
+    return meth(
+  File "/Users/sambhavgupta/Library/Python/3.9/lib/python/site-packages/sqlalchemy/sql/elements.py", line 517, in _execute_on_connection
+    return connection._execute_clauseelement(
+  File "/Users/sambhavgupta/Library/Python/3.9/lib/python/site-packages/sqlalchemy/engine/base.py", line 1639, in _execute_clauseelement
+    ret = self._execute_context(
+  File "/Users/sambhavgupta/Library/Python/3.9/lib/python/site-packages/sqlalchemy/engine/base.py", line 1848, in _execute_context
+    return self._exec_single_context(
+  File "/Users/sambhavgupta/Library/Python/3.9/lib/python/site-packages/sqlalchemy/engine/base.py", line 1988, in _exec_single_context
+    self._handle_dbapi_exception(
+  File "/Users/sambhavgupta/Library/Python/3.9/lib/python/site-packages/sqlalchemy/engine/base.py", line 2344, in _handle_dbapi_exception
+    raise sqlalchemy_exception.with_traceback(exc_info[2]) from e
+  File "/Users/sambhavgupta/Library/Python/3.9/lib/python/site-packages/sqlalchemy/engine/base.py", line 1969, in _exec_single_context
+    self.dialect.do_execute(
+  File "/Users/sambhavgupta/Library/Python/3.9/lib/python/site-packages/sqlalchemy/engine/default.py", line 922, in do_execute
+    cursor.execute(statement, parameters)
+sqlalchemy.exc.OperationalError: (sqlite3.OperationalError) no such column: monthly_snapshots.snapshot_details
+[SQL: SELECT monthly_snapshots.id AS monthly_snapshots_id, monthly_snapshots.snapshot_date AS monthly_snapshots_snapshot_date, monthly_snapshots.total_stocks_value AS monthly_snapshots_total_stocks_value, monthly_snapshots.total_options_value AS monthly_snapshots_total_options_value, monthly_snapshots.total_bonds_value AS monthly_snapshots_total_bonds_value, monthly_snapshots.cash_balance AS monthly_snapshots_cash_balance, monthly_snapshots.total_portfolio_value AS monthly_snapshots_total_portfolio_value, monthly_snapshots.snapshot_details AS monthly_snapshots_snapshot_details, monthly_snapshots.notes AS monthly_snapshots_notes 
+FROM monthly_snapshots ORDER BY monthly_snapshots.snapshot_date DESC
+ LIMIT ? OFFSET ?]
+[parameters: (1, 0)]
+(Background on this error at: https://sqlalche.me/e/20/e3q8)
+INFO:     127.0.0.1:53741 - "GET /dashboard/expiring HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53737 - "GET /dashboard/expiring HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53738 - "GET /benchmark/comparison HTTP/1.1" 500 Internal Server Error
+ERROR:    Exception in ASGI application
+Traceback (most recent call last):
+  File "/Users/sambhavgupta/Library/Python/3.9/lib/python/site-packages/sqlalchemy/engine/base.py", line 1969, in _exec_single_context
+    self.dialect.do_execute(
+  File "/Users/sambhavgupta/Library/Python/3.9/lib/python/site-packages/sqlalchemy/engine/default.py", line 922, in do_execute
+    cursor.execute(statement, parameters)
+sqlite3.OperationalError: no such column: monthly_snapshots.snapshot_details
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "/Users/sambhavgupta/Library/Python/3.9/lib/python/site-packages/uvicorn/protocols/http/httptools_impl.py", line 419, in run_asgi
+    result = await app(  # type: ignore[func-returns-value]
+  File "/Users/sambhavgupta/Library/Python/3.9/lib/python/site-packages/uvicorn/middleware/proxy_headers.py", line 84, in __call__
+    return await self.app(scope, receive, send)
+  File "/Users/sambhavgupta/Library/Python/3.9/lib/python/site-packages/fastapi/applications.py", line 1054, in __call__
+    await super().__call__(scope, receive, send)
+  File "/Users/sambhavgupta/Library/Python/3.9/lib/python/site-packages/starlette/applications.py", line 123, in __call__
+    await self.middleware_stack(scope, receive, send)
+  File "/Users/sambhavgupta/Library/Python/3.9/lib/python/site-packages/starlette/middleware/errors.py", line 186, in __call__
+    raise exc
+  File "/Users/sambhavgupta/Library/Python/3.9/lib/python/site-packages/starlette/middleware/errors.py", line 164, in __call__
+    await self.app(scope, receive, _send)
+  File "/Users/sambhavgupta/Library/Python/3.9/lib/python/site-packages/starlette/middleware/cors.py", line 83, in __call__
+    await self.app(scope, receive, send)
+  File "/Users/sambhavgupta/Library/Python/3.9/lib/python/site-packages/starlette/middleware/exceptions.py", line 62, in __call__
+    await wrap_app_handling_exceptions(self.app, conn)(scope, receive, send)
+  File "/Users/sambhavgupta/Library/Python/3.9/lib/python/site-packages/starlette/_exception_handler.py", line 64, in wrapped_app
+    raise exc
+  File "/Users/sambhavgupta/Library/Python/3.9/lib/python/site-packages/starlette/_exception_handler.py", line 53, in wrapped_app
+    await app(scope, receive, sender)
+  File "/Users/sambhavgupta/Library/Python/3.9/lib/python/site-packages/starlette/routing.py", line 762, in __call__
+    await self.middleware_stack(scope, receive, send)
+  File "/Users/sambhavgupta/Library/Python/3.9/lib/python/site-packages/starlette/routing.py", line 782, in app
+    await route.handle(scope, receive, send)
+  File "/Users/sambhavgupta/Library/Python/3.9/lib/python/site-packages/starlette/routing.py", line 297, in handle
+    await self.app(scope, receive, send)
+  File "/Users/sambhavgupta/Library/Python/3.9/lib/python/site-packages/starlette/routing.py", line 77, in app
+    await wrap_app_handling_exceptions(app, request)(scope, receive, send)
+  File "/Users/sambhavgupta/Library/Python/3.9/lib/python/site-packages/starlette/_exception_handler.py", line 64, in wrapped_app
+    raise exc
+  File "/Users/sambhavgupta/Library/Python/3.9/lib/python/site-packages/starlette/_exception_handler.py", line 53, in wrapped_app
+    await app(scope, receive, sender)
+  File "/Users/sambhavgupta/Library/Python/3.9/lib/python/site-packages/starlette/routing.py", line 72, in app
+    response = await func(request)
+  File "/Users/sambhavgupta/Library/Python/3.9/lib/python/site-packages/fastapi/routing.py", line 299, in app
+    raise e
+  File "/Users/sambhavgupta/Library/Python/3.9/lib/python/site-packages/fastapi/routing.py", line 294, in app
+    raw_response = await run_endpoint_function(
+  File "/Users/sambhavgupta/Library/Python/3.9/lib/python/site-packages/fastapi/routing.py", line 193, in run_endpoint_function
+    return await run_in_threadpool(dependant.call, **values)
+  File "/Users/sambhavgupta/Library/Python/3.9/lib/python/site-packages/starlette/concurrency.py", line 40, in run_in_threadpool
+    return await anyio.to_thread.run_sync(func, *args)
+  File "/Users/sambhavgupta/Library/Python/3.9/lib/python/site-packages/anyio/to_thread.py", line 63, in run_sync
+    return await get_async_backend().run_sync_in_worker_thread(
+  File "/Users/sambhavgupta/Library/Python/3.9/lib/python/site-packages/anyio/_backends/_asyncio.py", line 2502, in run_sync_in_worker_thread
+    return await future
+  File "/Users/sambhavgupta/Library/Python/3.9/lib/python/site-packages/anyio/_backends/_asyncio.py", line 986, in run
+    result = context.run(func, *args)
+  File "/Users/sambhavgupta/Desktop/adhoc_code/stock_analysis/backend/routers/benchmark.py", line 25, in get_benchmark_comparison
+    data = get_comparison_data(db)
+  File "/Users/sambhavgupta/Desktop/adhoc_code/stock_analysis/backend/services/benchmark_service.py", line 182, in get_comparison_data
+    snapshots = db.query(MonthlySnapshot).order_by(MonthlySnapshot.snapshot_date).all()
+  File "/Users/sambhavgupta/Library/Python/3.9/lib/python/site-packages/sqlalchemy/orm/query.py", line 2693, in all
+    return self._iter().all()  # type: ignore
+  File "/Users/sambhavgupta/Library/Python/3.9/lib/python/site-packages/sqlalchemy/orm/query.py", line 2847, in _iter
+    result: Union[ScalarResult[_T], Result[_T]] = self.session.execute(
+  File "/Users/sambhavgupta/Library/Python/3.9/lib/python/site-packages/sqlalchemy/orm/session.py", line 2308, in execute
+    return self._execute_internal(
+  File "/Users/sambhavgupta/Library/Python/3.9/lib/python/site-packages/sqlalchemy/orm/session.py", line 2190, in _execute_internal
+    result: Result[Any] = compile_state_cls.orm_execute_statement(
+  File "/Users/sambhavgupta/Library/Python/3.9/lib/python/site-packages/sqlalchemy/orm/context.py", line 293, in orm_execute_statement
+    result = conn.execute(
+  File "/Users/sambhavgupta/Library/Python/3.9/lib/python/site-packages/sqlalchemy/engine/base.py", line 1416, in execute
+    return meth(
+  File "/Users/sambhavgupta/Library/Python/3.9/lib/python/site-packages/sqlalchemy/sql/elements.py", line 517, in _execute_on_connection
+    return connection._execute_clauseelement(
+  File "/Users/sambhavgupta/Library/Python/3.9/lib/python/site-packages/sqlalchemy/engine/base.py", line 1639, in _execute_clauseelement
+    ret = self._execute_context(
+  File "/Users/sambhavgupta/Library/Python/3.9/lib/python/site-packages/sqlalchemy/engine/base.py", line 1848, in _execute_context
+    return self._exec_single_context(
+  File "/Users/sambhavgupta/Library/Python/3.9/lib/python/site-packages/sqlalchemy/engine/base.py", line 1988, in _exec_single_context
+    self._handle_dbapi_exception(
+  File "/Users/sambhavgupta/Library/Python/3.9/lib/python/site-packages/sqlalchemy/engine/base.py", line 2344, in _handle_dbapi_exception
+    raise sqlalchemy_exception.with_traceback(exc_info[2]) from e
+  File "/Users/sambhavgupta/Library/Python/3.9/lib/python/site-packages/sqlalchemy/engine/base.py", line 1969, in _exec_single_context
+    self.dialect.do_execute(
+  File "/Users/sambhavgupta/Library/Python/3.9/lib/python/site-packages/sqlalchemy/engine/default.py", line 922, in do_execute
+    cursor.execute(statement, parameters)
+sqlalchemy.exc.OperationalError: (sqlite3.OperationalError) no such column: monthly_snapshots.snapshot_details
+[SQL: SELECT monthly_snapshots.id AS monthly_snapshots_id, monthly_snapshots.snapshot_date AS monthly_snapshots_snapshot_date, monthly_snapshots.total_stocks_value AS monthly_snapshots_total_stocks_value, monthly_snapshots.total_options_value AS monthly_snapshots_total_options_value, monthly_snapshots.total_bonds_value AS monthly_snapshots_total_bonds_value, monthly_snapshots.cash_balance AS monthly_snapshots_cash_balance, monthly_snapshots.total_portfolio_value AS monthly_snapshots_total_portfolio_value, monthly_snapshots.snapshot_details AS monthly_snapshots_snapshot_details, monthly_snapshots.notes AS monthly_snapshots_notes 
+FROM monthly_snapshots ORDER BY monthly_snapshots.snapshot_date]
+(Background on this error at: https://sqlalche.me/e/20/e3q8)
+INFO:     127.0.0.1:53740 - "GET /benchmark/comparison HTTP/1.1" 500 Internal Server Error
+ERROR:    Exception in ASGI application
+Traceback (most recent call last):
+  File "/Users/sambhavgupta/Library/Python/3.9/lib/python/site-packages/sqlalchemy/engine/base.py", line 1969, in _exec_single_context
+    self.dialect.do_execute(
+  File "/Users/sambhavgupta/Library/Python/3.9/lib/python/site-packages/sqlalchemy/engine/default.py", line 922, in do_execute
+    cursor.execute(statement, parameters)
+sqlite3.OperationalError: no such column: monthly_snapshots.snapshot_details
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "/Users/sambhavgupta/Library/Python/3.9/lib/python/site-packages/uvicorn/protocols/http/httptools_impl.py", line 419, in run_asgi
+    result = await app(  # type: ignore[func-returns-value]
+  File "/Users/sambhavgupta/Library/Python/3.9/lib/python/site-packages/uvicorn/middleware/proxy_headers.py", line 84, in __call__
+    return await self.app(scope, receive, send)
+  File "/Users/sambhavgupta/Library/Python/3.9/lib/python/site-packages/fastapi/applications.py", line 1054, in __call__
+    await super().__call__(scope, receive, send)
+  File "/Users/sambhavgupta/Library/Python/3.9/lib/python/site-packages/starlette/applications.py", line 123, in __call__
+    await self.middleware_stack(scope, receive, send)
+  File "/Users/sambhavgupta/Library/Python/3.9/lib/python/site-packages/starlette/middleware/errors.py", line 186, in __call__
+    raise exc
+  File "/Users/sambhavgupta/Library/Python/3.9/lib/python/site-packages/starlette/middleware/errors.py", line 164, in __call__
+    await self.app(scope, receive, _send)
+  File "/Users/sambhavgupta/Library/Python/3.9/lib/python/site-packages/starlette/middleware/cors.py", line 83, in __call__
+    await self.app(scope, receive, send)
+  File "/Users/sambhavgupta/Library/Python/3.9/lib/python/site-packages/starlette/middleware/exceptions.py", line 62, in __call__
+    await wrap_app_handling_exceptions(self.app, conn)(scope, receive, send)
+  File "/Users/sambhavgupta/Library/Python/3.9/lib/python/site-packages/starlette/_exception_handler.py", line 64, in wrapped_app
+    raise exc
+  File "/Users/sambhavgupta/Library/Python/3.9/lib/python/site-packages/starlette/_exception_handler.py", line 53, in wrapped_app
+    await app(scope, receive, sender)
+  File "/Users/sambhavgupta/Library/Python/3.9/lib/python/site-packages/starlette/routing.py", line 762, in __call__
+    await self.middleware_stack(scope, receive, send)
+  File "/Users/sambhavgupta/Library/Python/3.9/lib/python/site-packages/starlette/routing.py", line 782, in app
+    await route.handle(scope, receive, send)
+  File "/Users/sambhavgupta/Library/Python/3.9/lib/python/site-packages/starlette/routing.py", line 297, in handle
+    await self.app(scope, receive, send)
+  File "/Users/sambhavgupta/Library/Python/3.9/lib/python/site-packages/starlette/routing.py", line 77, in app
+    await wrap_app_handling_exceptions(app, request)(scope, receive, send)
+  File "/Users/sambhavgupta/Library/Python/3.9/lib/python/site-packages/starlette/_exception_handler.py", line 64, in wrapped_app
+    raise exc
+  File "/Users/sambhavgupta/Library/Python/3.9/lib/python/site-packages/starlette/_exception_handler.py", line 53, in wrapped_app
+    await app(scope, receive, sender)
+  File "/Users/sambhavgupta/Library/Python/3.9/lib/python/site-packages/starlette/routing.py", line 72, in app
+    response = await func(request)
+  File "/Users/sambhavgupta/Library/Python/3.9/lib/python/site-packages/fastapi/routing.py", line 299, in app
+    raise e
+  File "/Users/sambhavgupta/Library/Python/3.9/lib/python/site-packages/fastapi/routing.py", line 294, in app
+    raw_response = await run_endpoint_function(
+  File "/Users/sambhavgupta/Library/Python/3.9/lib/python/site-packages/fastapi/routing.py", line 193, in run_endpoint_function
+    return await run_in_threadpool(dependant.call, **values)
+  File "/Users/sambhavgupta/Library/Python/3.9/lib/python/site-packages/starlette/concurrency.py", line 40, in run_in_threadpool
+    return await anyio.to_thread.run_sync(func, *args)
+  File "/Users/sambhavgupta/Library/Python/3.9/lib/python/site-packages/anyio/to_thread.py", line 63, in run_sync
+    return await get_async_backend().run_sync_in_worker_thread(
+  File "/Users/sambhavgupta/Library/Python/3.9/lib/python/site-packages/anyio/_backends/_asyncio.py", line 2502, in run_sync_in_worker_thread
+    return await future
+  File "/Users/sambhavgupta/Library/Python/3.9/lib/python/site-packages/anyio/_backends/_asyncio.py", line 986, in run
+    result = context.run(func, *args)
+  File "/Users/sambhavgupta/Desktop/adhoc_code/stock_analysis/backend/routers/benchmark.py", line 25, in get_benchmark_comparison
+    data = get_comparison_data(db)
+  File "/Users/sambhavgupta/Desktop/adhoc_code/stock_analysis/backend/services/benchmark_service.py", line 182, in get_comparison_data
+    snapshots = db.query(MonthlySnapshot).order_by(MonthlySnapshot.snapshot_date).all()
+  File "/Users/sambhavgupta/Library/Python/3.9/lib/python/site-packages/sqlalchemy/orm/query.py", line 2693, in all
+    return self._iter().all()  # type: ignore
+  File "/Users/sambhavgupta/Library/Python/3.9/lib/python/site-packages/sqlalchemy/orm/query.py", line 2847, in _iter
+    result: Union[ScalarResult[_T], Result[_T]] = self.session.execute(
+  File "/Users/sambhavgupta/Library/Python/3.9/lib/python/site-packages/sqlalchemy/orm/session.py", line 2308, in execute
+    return self._execute_internal(
+  File "/Users/sambhavgupta/Library/Python/3.9/lib/python/site-packages/sqlalchemy/orm/session.py", line 2190, in _execute_internal
+    result: Result[Any] = compile_state_cls.orm_execute_statement(
+  File "/Users/sambhavgupta/Library/Python/3.9/lib/python/site-packages/sqlalchemy/orm/context.py", line 293, in orm_execute_statement
+    result = conn.execute(
+  File "/Users/sambhavgupta/Library/Python/3.9/lib/python/site-packages/sqlalchemy/engine/base.py", line 1416, in execute
+    return meth(
+  File "/Users/sambhavgupta/Library/Python/3.9/lib/python/site-packages/sqlalchemy/sql/elements.py", line 517, in _execute_on_connection
+    return connection._execute_clauseelement(
+  File "/Users/sambhavgupta/Library/Python/3.9/lib/python/site-packages/sqlalchemy/engine/base.py", line 1639, in _execute_clauseelement
+    ret = self._execute_context(
+  File "/Users/sambhavgupta/Library/Python/3.9/lib/python/site-packages/sqlalchemy/engine/base.py", line 1848, in _execute_context
+    return self._exec_single_context(
+  File "/Users/sambhavgupta/Library/Python/3.9/lib/python/site-packages/sqlalchemy/engine/base.py", line 1988, in _exec_single_context
+    self._handle_dbapi_exception(
+  File "/Users/sambhavgupta/Library/Python/3.9/lib/python/site-packages/sqlalchemy/engine/base.py", line 2344, in _handle_dbapi_exception
+    raise sqlalchemy_exception.with_traceback(exc_info[2]) from e
+  File "/Users/sambhavgupta/Library/Python/3.9/lib/python/site-packages/sqlalchemy/engine/base.py", line 1969, in _exec_single_context
+    self.dialect.do_execute(
+  File "/Users/sambhavgupta/Library/Python/3.9/lib/python/site-packages/sqlalchemy/engine/default.py", line 922, in do_execute
+    cursor.execute(statement, parameters)
+sqlalchemy.exc.OperationalError: (sqlite3.OperationalError) no such column: monthly_snapshots.snapshot_details
+[SQL: SELECT monthly_snapshots.id AS monthly_snapshots_id, monthly_snapshots.snapshot_date AS monthly_snapshots_snapshot_date, monthly_snapshots.total_stocks_value AS monthly_snapshots_total_stocks_value, monthly_snapshots.total_options_value AS monthly_snapshots_total_options_value, monthly_snapshots.total_bonds_value AS monthly_snapshots_total_bonds_value, monthly_snapshots.cash_balance AS monthly_snapshots_cash_balance, monthly_snapshots.total_portfolio_value AS monthly_snapshots_total_portfolio_value, monthly_snapshots.snapshot_details AS monthly_snapshots_snapshot_details, monthly_snapshots.notes AS monthly_snapshots_notes 
+FROM monthly_snapshots ORDER BY monthly_snapshots.snapshot_date]
+(Background on this error at: https://sqlalche.me/e/20/e3q8)
+INFO:     127.0.0.1:53747 - "GET /stocks/trades/recent?limit=5 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53746 - "GET /stocks/trades/recent?limit=5 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56736 - "GET /exposure/cashflow/monthly HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56735 - "GET /exposure/by-ticker HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56739 - "GET /exposure/cashflow/monthly HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56741 - "GET /exposure/by-ticker HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56749 - "GET /stocks?include_prices=false HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56750 - "GET /stocks/trades/recent?limit=50 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56752 - "GET /stocks?include_prices=false HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56755 - "GET /stocks/trades/recent?limit=50 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56783 - "GET /options/expiring?days=90 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56782 - "GET /options/exposure HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56786 - "GET /options/expiring?days=90 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56788 - "GET /options/exposure HTTP/1.1" 200 OK
+Failed to get ticker 'ZETA' reason: Expecting value: line 1 column 1 (char 0)
+Failed to get ticker 'GOOGL' reason: Expecting value: line 1 column 1 (char 0)
+Failed to get ticker 'DUOL' reason: Expecting value: line 1 column 1 (char 0)
+Failed to get ticker 'AMZN' reason: Expecting value: line 1 column 1 (char 0)
+Failed to get ticker 'IESC' reason: Expecting value: line 1 column 1 (char 0)
+Failed to get ticker 'NICE' reason: Expecting value: line 1 column 1 (char 0)
+Failed to get ticker 'EVVTY' reason: Expecting value: line 1 column 1 (char 0)
+
+7 Failed downloads:
+['GOOGL', 'NICE', 'AMZN', 'DUOL', 'IESC', 'EVVTY', 'ZETA']: JSONDecodeError('Expecting value: line 1 column 1 (char 0)')
+INFO:     127.0.0.1:56758 - "GET /stocks?include_prices=true HTTP/1.1" 200 OK
+Failed to get ticker 'NICE' reason: Expecting value: line 1 column 1 (char 0)
+Failed to get ticker 'ZETA' reason: Expecting value: line 1 column 1 (char 0)
+Failed to get ticker 'EVVTY' reason: Expecting value: line 1 column 1 (char 0)
+Failed to get ticker 'DUOL' reason: Expecting value: line 1 column 1 (char 0)
+Failed to get ticker 'GOOGL' reason: Expecting value: line 1 column 1 (char 0)
+Failed to get ticker 'AMZN' reason: Expecting value: line 1 column 1 (char 0)
+Failed to get ticker 'IESC' reason: Expecting value: line 1 column 1 (char 0)
+INFO:     127.0.0.1:56844 - "GET /dashboard/expiring HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56845 - "GET /dashboard/summary HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56848 - "GET /benchmark/comparison HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56852 - "GET /dashboard/expiring HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56849 - "GET /stocks/trades/recent?limit=5 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56854 - "GET /dashboard/summary HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56858 - "GET /benchmark/comparison HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56860 - "GET /stocks/trades/recent?limit=5 HTTP/1.1" 200 OK
+
+7 Failed downloads:
+['IESC', 'ZETA', 'AMZN', 'EVVTY', 'DUOL', 'NICE', 'GOOGL']: JSONDecodeError('Expecting value: line 1 column 1 (char 0)')
+INFO:     127.0.0.1:56825 - "GET /stocks?include_prices=true HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56914 - "GET /dashboard/expiring HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56913 - "GET /dashboard/summary HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56915 - "GET /benchmark/comparison HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56919 - "GET /dashboard/expiring HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56916 - "GET /stocks/trades/recent?limit=5 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56921 - "GET /dashboard/summary HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56924 - "GET /benchmark/comparison HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56927 - "GET /stocks/trades/recent?limit=5 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56942 - "GET /exposure/cashflow/monthly HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56941 - "GET /exposure/by-ticker HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56947 - "GET /exposure/cashflow/monthly HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56948 - "GET /exposure/by-ticker HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56952 - "GET /options/exposure HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56956 - "GET /options/expiring?days=90 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56961 - "GET /options/expiring?days=90 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56959 - "GET /options/exposure HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56967 - "GET /snapshots HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56968 - "GET /snapshots/reconciliation-data?skip_prices=true HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56972 - "GET /snapshots HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56973 - "GET /snapshots/reconciliation-data?skip_prices=true HTTP/1.1" 200 OK
+Failed to get ticker 'NICE' reason: Expecting value: line 1 column 1 (char 0)
+Failed to get ticker 'ZETA' reason: Expecting value: line 1 column 1 (char 0)
+Failed to get ticker 'EVVTY' reason: Expecting value: line 1 column 1 (char 0)
+Failed to get ticker 'DUOL' reason: Expecting value: line 1 column 1 (char 0)
+Failed to get ticker 'GOOGL' reason: Expecting value: line 1 column 1 (char 0)
+Failed to get ticker 'AMZN' reason: Expecting value: line 1 column 1 (char 0)
+Failed to get ticker 'IESC' reason: Expecting value: line 1 column 1 (char 0)
+
+7 Failed downloads:
+['AMZN', 'EVVTY', 'GOOGL', 'ZETA', 'IESC', 'DUOL', 'NICE']: JSONDecodeError('Expecting value: line 1 column 1 (char 0)')
+INFO:     127.0.0.1:56980 - "GET /snapshots/reconciliation-data HTTP/1.1" 200 OK
+Failed to get ticker 'NICE' reason: Expecting value: line 1 column 1 (char 0)
+Failed to get ticker 'ZETA' reason: Expecting value: line 1 column 1 (char 0)
+Failed to get ticker 'EVVTY' reason: Expecting value: line 1 column 1 (char 0)
+Failed to get ticker 'DUOL' reason: Expecting value: line 1 column 1 (char 0)
+Failed to get ticker 'GOOGL' reason: Expecting value: line 1 column 1 (char 0)
+Failed to get ticker 'AMZN' reason: Expecting value: line 1 column 1 (char 0)
+Failed to get ticker 'IESC' reason: Expecting value: line 1 column 1 (char 0)
+
+7 Failed downloads:
+['NICE', 'ZETA', 'AMZN', 'EVVTY', 'IESC', 'GOOGL', 'DUOL']: JSONDecodeError('Expecting value: line 1 column 1 (char 0)')
+INFO:     127.0.0.1:57002 - "GET /snapshots/reconciliation-data HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57057 - "GET /options/exposure HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57060 - "GET /options/expiring?days=90 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57063 - "GET /options/exposure HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57065 - "GET /options/expiring?days=90 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57076 - "GET /stocks?include_prices=false HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57079 - "GET /stocks/trades/recent?limit=50 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57081 - "GET /stocks?include_prices=false HTTP/1.1" 200 OK
+Failed to get ticker 'NICE' reason: Expecting value: line 1 column 1 (char 0)
+Failed to get ticker 'ZETA' reason: Expecting value: line 1 column 1 (char 0)
+Failed to get ticker 'EVVTY' reason: Expecting value: line 1 column 1 (char 0)
+Failed to get ticker 'DUOL' reason: Expecting value: line 1 column 1 (char 0)
+Failed to get ticker 'GOOGL' reason: Expecting value: line 1 column 1 (char 0)
+Failed to get ticker 'AMZN' reason: Expecting value: line 1 column 1 (char 0)
+Failed to get ticker 'IESC' reason: Expecting value: line 1 column 1 (char 0)
+INFO:     127.0.0.1:57085 - "GET /stocks/trades/recent?limit=50 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57115 - "GET /exposure/cashflow/monthly HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57114 - "GET /exposure/by-ticker HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57119 - "GET /exposure/cashflow/monthly HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57120 - "GET /exposure/by-ticker HTTP/1.1" 200 OK
+
+7 Failed downloads:
+['GOOGL', 'EVVTY', 'DUOL', 'NICE', 'IESC', 'ZETA', 'AMZN']: JSONDecodeError('Expecting value: line 1 column 1 (char 0)')
+INFO:     127.0.0.1:57087 - "GET /stocks?include_prices=true HTTP/1.1" 200 OK
+Failed to get ticker 'NICE' reason: Expecting value: line 1 column 1 (char 0)
+Failed to get ticker 'ZETA' reason: Expecting value: line 1 column 1 (char 0)
+Failed to get ticker 'EVVTY' reason: Expecting value: line 1 column 1 (char 0)
+Failed to get ticker 'DUOL' reason: Expecting value: line 1 column 1 (char 0)
+Failed to get ticker 'GOOGL' reason: Expecting value: line 1 column 1 (char 0)
+Failed to get ticker 'AMZN' reason: Expecting value: line 1 column 1 (char 0)
+Failed to get ticker 'IESC' reason: Expecting value: line 1 column 1 (char 0)
+
+7 Failed downloads:
+['ZETA', 'NICE', 'DUOL', 'EVVTY', 'AMZN', 'GOOGL', 'IESC']: JSONDecodeError('Expecting value: line 1 column 1 (char 0)')
+INFO:     127.0.0.1:57123 - "GET /stocks?include_prices=true HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57149 - "GET /stocks?include_prices=false HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57151 - "GET /stocks/trades/recent?limit=50 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57153 - "GET /stocks?include_prices=false HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57156 - "GET /stocks/trades/recent?limit=50 HTTP/1.1" 200 OK
+Failed to get ticker 'NICE' reason: Expecting value: line 1 column 1 (char 0)
+Failed to get ticker 'ZETA' reason: Expecting value: line 1 column 1 (char 0)
+Failed to get ticker 'EVVTY' reason: Expecting value: line 1 column 1 (char 0)
+Failed to get ticker 'DUOL' reason: Expecting value: line 1 column 1 (char 0)
+Failed to get ticker 'GOOGL' reason: Expecting value: line 1 column 1 (char 0)
+Failed to get ticker 'AMZN' reason: Expecting value: line 1 column 1 (char 0)
+Failed to get ticker 'IESC' reason: Expecting value: line 1 column 1 (char 0)
+
+7 Failed downloads:
+['ZETA', 'IESC', 'GOOGL', 'AMZN', 'EVVTY', 'NICE', 'DUOL']: JSONDecodeError('Expecting value: line 1 column 1 (char 0)')
+INFO:     127.0.0.1:57159 - "GET /stocks?include_prices=true HTTP/1.1" 200 OK
+Failed to get ticker 'NICE' reason: Expecting value: line 1 column 1 (char 0)
+Failed to get ticker 'ZETA' reason: Expecting value: line 1 column 1 (char 0)
+Failed to get ticker 'EVVTY' reason: Expecting value: line 1 column 1 (char 0)
+Failed to get ticker 'DUOL' reason: Expecting value: line 1 column 1 (char 0)
+Failed to get ticker 'GOOGL' reason: Expecting value: line 1 column 1 (char 0)
+Failed to get ticker 'AMZN' reason: Expecting value: line 1 column 1 (char 0)
+Failed to get ticker 'IESC' reason: Expecting value: line 1 column 1 (char 0)
+WARNING:  WatchFiles detected changes in 'services/price_service.py'. Reloading...
+INFO:     Shutting down
+INFO:     Waiting for connections to close. (CTRL+C to force quit)
+
+7 Failed downloads:
+['DUOL', 'EVVTY', 'IESC', 'GOOGL', 'AMZN', 'NICE', 'ZETA']: JSONDecodeError('Expecting value: line 1 column 1 (char 0)')
+INFO:     127.0.0.1:57184 - "GET /stocks?include_prices=true HTTP/1.1" 200 OK
+INFO:     Waiting for application shutdown.
+INFO:     Application shutdown complete.
+INFO:     Finished server process [24240]
+Process SpawnProcess-3:
+Traceback (most recent call last):
+  File "/Applications/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/multiprocessing/process.py", line 315, in _bootstrap
+    self.run()
+  File "/Applications/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/multiprocessing/process.py", line 108, in run
+    self._target(*self._args, **self._kwargs)
+  File "/Users/sambhavgupta/Library/Python/3.9/lib/python/site-packages/uvicorn/_subprocess.py", line 78, in subprocess_started
+    target(sockets=sockets)
+  File "/Users/sambhavgupta/Library/Python/3.9/lib/python/site-packages/uvicorn/server.py", line 62, in run
+    return asyncio.run(self.serve(sockets=sockets))
+  File "/Applications/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/asyncio/runners.py", line 44, in run
+    return loop.run_until_complete(main)
+  File "uvloop/loop.pyx", line 1518, in uvloop.loop.Loop.run_until_complete
+  File "/Users/sambhavgupta/Library/Python/3.9/lib/python/site-packages/uvicorn/server.py", line 69, in serve
+    config.load()
+  File "/Users/sambhavgupta/Library/Python/3.9/lib/python/site-packages/uvicorn/config.py", line 458, in load
+    self.loaded_app = import_from_string(self.app)
+  File "/Users/sambhavgupta/Library/Python/3.9/lib/python/site-packages/uvicorn/importer.py", line 21, in import_from_string
+    module = importlib.import_module(module_str)
+  File "/Applications/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/importlib/__init__.py", line 127, in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+  File "<frozen importlib._bootstrap>", line 1030, in _gcd_import
+  File "<frozen importlib._bootstrap>", line 1007, in _find_and_load
+  File "<frozen importlib._bootstrap>", line 986, in _find_and_load_unlocked
+  File "<frozen importlib._bootstrap>", line 680, in _load_unlocked
+  File "<frozen importlib._bootstrap_external>", line 850, in exec_module
+  File "<frozen importlib._bootstrap>", line 228, in _call_with_frames_removed
+  File "/Users/sambhavgupta/Desktop/adhoc_code/stock_analysis/backend/main.py", line 13, in <module>
+    from routers import stocks, options, snapshots, benchmark, bulk, exposure, settings, prices
+  File "/Users/sambhavgupta/Desktop/adhoc_code/stock_analysis/backend/routers/stocks.py", line 12, in <module>
+    from services.price_service import get_current_price, get_prices_batch
+  File "/Users/sambhavgupta/Desktop/adhoc_code/stock_analysis/backend/services/price_service.py", line 67
+    if db:
+    ^
+IndentationError: expected an indented block
+WARNING:  WatchFiles detected changes in 'services/price_service.py'. Reloading...
+/Users/sambhavgupta/Library/Python/3.9/lib/python/site-packages/urllib3/__init__.py:35: NotOpenSSLWarning: urllib3 v2 only supports OpenSSL 1.1.1+, currently the 'ssl' module is compiled with 'LibreSSL 2.8.3'. See: https://github.com/urllib3/urllib3/issues/3020
+  warnings.warn(
+INFO:     Started server process [25450]
+INFO:     Waiting for application startup.
+INFO:     Application startup complete.
+INFO:     127.0.0.1:57240 - "GET /dashboard/expiring HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57238 - "GET /dashboard/summary HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57254 - "GET /exposure/cashflow/monthly HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57242 - "GET /benchmark/comparison HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57252 - "GET /exposure/by-ticker HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57243 - "GET /stocks/trades/recent?limit=5 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57465 - "GET /snapshots/reconciliation-data?skip_prices=true HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57447 - "GET /stocks?include_prices=false HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57464 - "GET /snapshots HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57466 - "GET /settings/ HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57478 - "GET /dashboard/expiring HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57476 - "GET /dashboard/summary HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57469 - "GET /options/exposure HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57479 - "GET /exposure/cashflow/monthly HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57450 - "GET /stocks/trades/recent?limit=50 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57485 - "GET /dashboard/summary HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57481 - "GET /snapshots HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57477 - "GET /options/expiring?days=90 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57484 - "GET /stocks?include_prices=false HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57487 - "GET /stocks?include_prices=false HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57480 - "GET /stocks/trades/recent?limit=50 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57489 - "GET /stocks/trades/recent?limit=50 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57499 - "GET /options/exposure HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57501 - "GET /options/expiring?days=90 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57505 - "GET /options/expiring?days=90 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57504 - "GET /options/exposure HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57547 - "GET /stocks?include_prices=false HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57551 - "GET /stocks/trades/recent?limit=50 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57553 - "GET /stocks?include_prices=false HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57557 - "GET /stocks/trades/recent?limit=50 HTTP/1.1" 200 OK
+Failed to get ticker 'NICE' reason: Expecting value: line 1 column 1 (char 0)
+Failed to get ticker 'GOOGL' reason: Expecting value: line 1 column 1 (char 0)
+Failed to get ticker 'IESC' reason: Expecting value: line 1 column 1 (char 0)
+Failed to get ticker 'AMZN' reason: Expecting value: line 1 column 1 (char 0)
+Failed to get ticker 'DUOL' reason: Expecting value: line 1 column 1 (char 0)
+Failed to get ticker 'EVVTY' reason: Expecting value: line 1 column 1 (char 0)
+Failed to get ticker 'ZETA' reason: Expecting value: line 1 column 1 (char 0)
+
+7 Failed downloads:
+['EVVTY', 'GOOGL', 'NICE', 'IESC', 'DUOL', 'AMZN', 'ZETA']: JSONDecodeError('Expecting value: line 1 column 1 (char 0)')
+INFO:     127.0.0.1:57559 - "GET /stocks?include_prices=true HTTP/1.1" 200 OK
+Failed to get ticker 'DUOL' reason: Expecting value: line 1 column 1 (char 0)
+Failed to get ticker 'IESC' reason: Expecting value: line 1 column 1 (char 0)
+Failed to get ticker 'NICE' reason: Expecting value: line 1 column 1 (char 0)
+Failed to get ticker 'GOOGL' reason: Expecting value: line 1 column 1 (char 0)
+Failed to get ticker 'EVVTY' reason: Expecting value: line 1 column 1 (char 0)
+Failed to get ticker 'AMZN' reason: Expecting value: line 1 column 1 (char 0)
+Failed to get ticker 'ZETA' reason: Expecting value: line 1 column 1 (char 0)
+
+7 Failed downloads:
+['GOOGL', 'EVVTY', 'IESC', 'AMZN', 'DUOL', 'ZETA', 'NICE']: JSONDecodeError('Expecting value: line 1 column 1 (char 0)')
+INFO:     127.0.0.1:57609 - "GET /stocks?include_prices=true HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57641 - "GET /exposure/cashflow/monthly HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57640 - "GET /exposure/by-ticker HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57644 - "GET /exposure/cashflow/monthly HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57646 - "GET /exposure/by-ticker HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57664 - "GET /dashboard/expiring HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57663 - "GET /dashboard/summary HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57665 - "GET /benchmark/comparison HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57671 - "GET /dashboard/expiring HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57667 - "GET /stocks/trades/recent?limit=5 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57672 - "GET /dashboard/summary HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57675 - "GET /benchmark/comparison HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57678 - "GET /stocks/trades/recent?limit=5 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57719 - "GET /settings/ HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57721 - "GET /settings/ HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58777 - "GET /snapshots HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58778 - "GET /snapshots/reconciliation-data?skip_prices=true HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58783 - "GET /snapshots HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58784 - "GET /snapshots/reconciliation-data?skip_prices=true HTTP/1.1" 200 OK
+Failed to get ticker 'DUOL' reason: Expecting value: line 1 column 1 (char 0)
+Failed to get ticker 'IESC' reason: Expecting value: line 1 column 1 (char 0)
+Failed to get ticker 'NICE' reason: Expecting value: line 1 column 1 (char 0)
+Failed to get ticker 'GOOGL' reason: Expecting value: line 1 column 1 (char 0)
+Failed to get ticker 'EVVTY' reason: Expecting value: line 1 column 1 (char 0)
+Failed to get ticker 'AMZN' reason: Expecting value: line 1 column 1 (char 0)
+Failed to get ticker 'ZETA' reason: Expecting value: line 1 column 1 (char 0)
+
+7 Failed downloads:
+['IESC', 'DUOL', 'GOOGL', 'AMZN', 'NICE', 'EVVTY', 'ZETA']: JSONDecodeError('Expecting value: line 1 column 1 (char 0)')
+INFO:     127.0.0.1:58787 - "GET /snapshots/reconciliation-data HTTP/1.1" 200 OK
+Failed to get ticker 'DUOL' reason: Expecting value: line 1 column 1 (char 0)
+Failed to get ticker 'IESC' reason: Expecting value: line 1 column 1 (char 0)
+Failed to get ticker 'NICE' reason: Expecting value: line 1 column 1 (char 0)
+Failed to get ticker 'GOOGL' reason: Expecting value: line 1 column 1 (char 0)
+Failed to get ticker 'EVVTY' reason: Expecting value: line 1 column 1 (char 0)
+Failed to get ticker 'AMZN' reason: Expecting value: line 1 column 1 (char 0)
+Failed to get ticker 'ZETA' reason: Expecting value: line 1 column 1 (char 0)
+
+7 Failed downloads:
+['GOOGL', 'NICE', 'EVVTY', 'AMZN', 'IESC', 'ZETA', 'DUOL']: JSONDecodeError('Expecting value: line 1 column 1 (char 0)')
+INFO:     127.0.0.1:58812 - "GET /snapshots/reconciliation-data HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60086 - "GET /snapshots HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60087 - "GET /snapshots/reconciliation-data?skip_prices=true HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60089 - "GET /snapshots HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60091 - "GET /snapshots/reconciliation-data?skip_prices=true HTTP/1.1" 200 OK
+Failed to get ticker 'DUOL' reason: Expecting value: line 1 column 1 (char 0)
+Failed to get ticker 'IESC' reason: Expecting value: line 1 column 1 (char 0)
+Failed to get ticker 'NICE' reason: Expecting value: line 1 column 1 (char 0)
+Failed to get ticker 'GOOGL' reason: Expecting value: line 1 column 1 (char 0)
+Failed to get ticker 'EVVTY' reason: Expecting value: line 1 column 1 (char 0)
+Failed to get ticker 'AMZN' reason: Expecting value: line 1 column 1 (char 0)
+Failed to get ticker 'ZETA' reason: Expecting value: line 1 column 1 (char 0)
+INFO:     127.0.0.1:60118 - "GET /settings/ HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60120 - "GET /settings/ HTTP/1.1" 200 OK
+
+7 Failed downloads:
+['DUOL', 'ZETA', 'AMZN', 'GOOGL', 'NICE', 'IESC', 'EVVTY']: JSONDecodeError('Expecting value: line 1 column 1 (char 0)')
+INFO:     127.0.0.1:60095 - "GET /snapshots/reconciliation-data HTTP/1.1" 200 OK
+Failed to get ticker 'DUOL' reason: Expecting value: line 1 column 1 (char 0)
+Failed to get ticker 'IESC' reason: Expecting value: line 1 column 1 (char 0)
+Failed to get ticker 'NICE' reason: Expecting value: line 1 column 1 (char 0)
+Failed to get ticker 'GOOGL' reason: Expecting value: line 1 column 1 (char 0)
+Failed to get ticker 'EVVTY' reason: Expecting value: line 1 column 1 (char 0)
+Failed to get ticker 'AMZN' reason: Expecting value: line 1 column 1 (char 0)
+Failed to get ticker 'ZETA' reason: Expecting value: line 1 column 1 (char 0)
+INFO:     127.0.0.1:60159 - "GET /snapshots HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60162 - "GET /snapshots/reconciliation-data?skip_prices=true HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60165 - "GET /snapshots HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60167 - "GET /snapshots/reconciliation-data?skip_prices=true HTTP/1.1" 200 OK
+
+7 Failed downloads:
+['GOOGL', 'DUOL', 'NICE', 'ZETA', 'AMZN', 'EVVTY', 'IESC']: JSONDecodeError('Expecting value: line 1 column 1 (char 0)')
+INFO:     127.0.0.1:60134 - "GET /snapshots/reconciliation-data HTTP/1.1" 200 OK
+Failed to get ticker 'DUOL' reason: Expecting value: line 1 column 1 (char 0)
+Failed to get ticker 'IESC' reason: Expecting value: line 1 column 1 (char 0)
+Failed to get ticker 'NICE' reason: Expecting value: line 1 column 1 (char 0)
+Failed to get ticker 'GOOGL' reason: Expecting value: line 1 column 1 (char 0)
+Failed to get ticker 'EVVTY' reason: Expecting value: line 1 column 1 (char 0)
+Failed to get ticker 'AMZN' reason: Expecting value: line 1 column 1 (char 0)
+Failed to get ticker 'ZETA' reason: Expecting value: line 1 column 1 (char 0)
+
+7 Failed downloads:
+['IESC', 'GOOGL', 'DUOL', 'AMZN', 'NICE', 'EVVTY', 'ZETA']: JSONDecodeError('Expecting value: line 1 column 1 (char 0)')
+INFO:     127.0.0.1:60172 - "GET /snapshots/reconciliation-data HTTP/1.1" 200 OK
+Failed to get ticker 'DUOL' reason: Expecting value: line 1 column 1 (char 0)
+Failed to get ticker 'IESC' reason: Expecting value: line 1 column 1 (char 0)
+Failed to get ticker 'NICE' reason: Expecting value: line 1 column 1 (char 0)
+Failed to get ticker 'GOOGL' reason: Expecting value: line 1 column 1 (char 0)
+Failed to get ticker 'EVVTY' reason: Expecting value: line 1 column 1 (char 0)
+Failed to get ticker 'AMZN' reason: Expecting value: line 1 column 1 (char 0)
+Failed to get ticker 'ZETA' reason: Expecting value: line 1 column 1 (char 0)
+
+7 Failed downloads:
+['IESC', 'EVVTY', 'NICE', 'GOOGL', 'DUOL', 'ZETA', 'AMZN']: JSONDecodeError('Expecting value: line 1 column 1 (char 0)')
+INFO:     127.0.0.1:60195 - "GET /snapshots/reconciliation-data HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60253 - "DELETE /snapshots/1 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60258 - "GET /snapshots HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60259 - "GET /snapshots/reconciliation-data?skip_prices=true HTTP/1.1" 200 OK
+Failed to get ticker 'DUOL' reason: Expecting value: line 1 column 1 (char 0)
+Failed to get ticker 'IESC' reason: Expecting value: line 1 column 1 (char 0)
+Failed to get ticker 'NICE' reason: Expecting value: line 1 column 1 (char 0)
+Failed to get ticker 'GOOGL' reason: Expecting value: line 1 column 1 (char 0)
+Failed to get ticker 'EVVTY' reason: Expecting value: line 1 column 1 (char 0)
+Failed to get ticker 'AMZN' reason: Expecting value: line 1 column 1 (char 0)
+Failed to get ticker 'ZETA' reason: Expecting value: line 1 column 1 (char 0)
+
+7 Failed downloads:
+['ZETA', 'GOOGL', 'NICE', 'IESC', 'EVVTY', 'AMZN', 'DUOL']: JSONDecodeError('Expecting value: line 1 column 1 (char 0)')
+INFO:     127.0.0.1:60262 - "GET /snapshots/reconciliation-data HTTP/1.1" 200 OK
+Failed to get ticker 'VOO' reason: Expecting value: line 1 column 1 (char 0)
+VOO: No timezone found, symbol may be delisted
+Failed to get ticker 'VOO' reason: Expecting value: line 1 column 1 (char 0)
+VOO: No price data found, symbol may be delisted (period=1mo)
+429 Client Error: Too Many Requests for url: https://query2.finance.yahoo.com/v10/finance/quoteSummary/VOO?modules=financialData%2CquoteType%2CdefaultKeyStatistics%2CassetProfile%2CsummaryDetail&corsDomain=finance.yahoo.com&formatted=false&symbol=VOO&crumb=Edge%3A+Too+Many+Requests
+INFO:     127.0.0.1:60311 - "POST /snapshots/reconcile HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60351 - "GET /snapshots HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60353 - "GET /snapshots/reconciliation-data?skip_prices=true HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60356 - "GET /snapshots/reconciliation-data HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60368 - "GET /stocks?include_prices=false HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60374 - "GET /stocks?include_prices=false HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60372 - "GET /stocks/trades/recent?limit=50 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60377 - "GET /stocks/trades/recent?limit=50 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60380 - "GET /stocks?include_prices=true HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60383 - "GET /stocks?include_prices=true HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60425 - "GET /exposure/by-ticker HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60429 - "GET /exposure/cashflow/monthly HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60434 - "GET /exposure/cashflow/monthly HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60433 - "GET /exposure/by-ticker HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60456 - "GET /dashboard/summary HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60462 - "GET /dashboard/expiring HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60471 - "GET /dashboard/expiring HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60465 - "GET /benchmark/comparison HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60469 - "GET /dashboard/summary HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60466 - "GET /stocks/trades/recent?limit=5 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60475 - "GET /benchmark/comparison HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60477 - "GET /stocks/trades/recent?limit=5 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60504 - "GET /settings/ HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60507 - "GET /settings/ HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60534 - "GET /prices?limit=25 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60666 - "GET /snapshots HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60670 - "GET /snapshots/reconciliation-data?skip_prices=true HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60672 - "GET /snapshots HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60675 - "GET /snapshots/reconciliation-data?skip_prices=true HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60678 - "GET /snapshots/reconciliation-data HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60681 - "GET /snapshots/reconciliation-data HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60725 - "DELETE /snapshots/1 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60730 - "GET /snapshots HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60731 - "GET /snapshots/reconciliation-data?skip_prices=true HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60734 - "GET /snapshots/reconciliation-data HTTP/1.1" 200 OK
+Failed to get ticker 'VOO' reason: Expecting value: line 1 column 1 (char 0)
+VOO: No timezone found, symbol may be delisted
+Failed to get ticker 'VOO' reason: Expecting value: line 1 column 1 (char 0)
+VOO: No price data found, symbol may be delisted (period=1mo)
+429 Client Error: Too Many Requests for url: https://query2.finance.yahoo.com/v10/finance/quoteSummary/VOO?modules=financialData%2CquoteType%2CdefaultKeyStatistics%2CassetProfile%2CsummaryDetail&corsDomain=finance.yahoo.com&formatted=false&symbol=VOO&crumb=Edge%3A+Too+Many+Requests
+INFO:     127.0.0.1:61414 - "POST /snapshots/reconcile HTTP/1.1" 200 OK
+INFO:     127.0.0.1:61447 - "GET /snapshots HTTP/1.1" 200 OK
+INFO:     127.0.0.1:61446 - "GET /snapshots/reconciliation-data?skip_prices=true HTTP/1.1" 200 OK
+INFO:     127.0.0.1:61450 - "GET /snapshots/reconciliation-data HTTP/1.1" 200 OK
+INFO:     127.0.0.1:61468 - "GET /exposure/cashflow/monthly HTTP/1.1" 200 OK
+INFO:     127.0.0.1:61467 - "GET /exposure/by-ticker HTTP/1.1" 200 OK
+INFO:     127.0.0.1:61472 - "GET /exposure/cashflow/monthly HTTP/1.1" 200 OK
+INFO:     127.0.0.1:61474 - "GET /exposure/by-ticker HTTP/1.1" 200 OK
+INFO:     127.0.0.1:61481 - "GET /stocks?include_prices=false HTTP/1.1" 200 OK
+INFO:     127.0.0.1:61482 - "GET /stocks/trades/recent?limit=50 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:61484 - "GET /stocks?include_prices=false HTTP/1.1" 200 OK
+INFO:     127.0.0.1:61487 - "GET /stocks/trades/recent?limit=50 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:61490 - "GET /stocks?include_prices=true HTTP/1.1" 200 OK
+INFO:     127.0.0.1:61493 - "GET /stocks?include_prices=true HTTP/1.1" 200 OK
+INFO:     127.0.0.1:61535 - "GET /exposure/by-ticker HTTP/1.1" 200 OK
+INFO:     127.0.0.1:61538 - "GET /exposure/cashflow/monthly HTTP/1.1" 200 OK
+INFO:     127.0.0.1:61543 - "GET /exposure/by-ticker HTTP/1.1" 200 OK
+INFO:     127.0.0.1:61547 - "GET /exposure/cashflow/monthly HTTP/1.1" 200 OK
+INFO:     127.0.0.1:61558 - "GET /dashboard/expiring HTTP/1.1" 200 OK
+INFO:     127.0.0.1:61556 - "GET /dashboard/summary HTTP/1.1" 200 OK
+INFO:     127.0.0.1:61560 - "GET /benchmark/comparison HTTP/1.1" 200 OK
+INFO:     127.0.0.1:61564 - "GET /dashboard/expiring HTTP/1.1" 200 OK
+INFO:     127.0.0.1:61561 - "GET /stocks/trades/recent?limit=5 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:61566 - "GET /dashboard/summary HTTP/1.1" 200 OK
+INFO:     127.0.0.1:61569 - "GET /benchmark/comparison HTTP/1.1" 200 OK
+INFO:     127.0.0.1:61572 - "GET /stocks/trades/recent?limit=5 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:61609 - "GET /settings/ HTTP/1.1" 200 OK
+INFO:     127.0.0.1:61612 - "GET /settings/ HTTP/1.1" 200 OK
+INFO:     127.0.0.1:61634 - "GET /prices?limit=25 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:61823 - "POST /prices/manual HTTP/1.1" 422 Unprocessable Entity
+INFO:     127.0.0.1:62099 - "GET /snapshots HTTP/1.1" 200 OK
+INFO:     127.0.0.1:62100 - "GET /snapshots/reconciliation-data?skip_prices=true HTTP/1.1" 200 OK
+INFO:     127.0.0.1:62104 - "GET /snapshots HTTP/1.1" 200 OK
+INFO:     127.0.0.1:62106 - "GET /snapshots/reconciliation-data?skip_prices=true HTTP/1.1" 200 OK
+INFO:     127.0.0.1:62109 - "GET /snapshots/reconciliation-data HTTP/1.1" 200 OK
+INFO:     127.0.0.1:62112 - "GET /snapshots/reconciliation-data HTTP/1.1" 200 OK
+INFO:     127.0.0.1:62122 - "GET /options/exposure HTTP/1.1" 200 OK
+INFO:     127.0.0.1:62124 - "GET /options/expiring?days=90 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:62130 - "GET /options/expiring?days=90 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:62129 - "GET /options/exposure HTTP/1.1" 200 OK
+INFO:     127.0.0.1:62139 - "GET /stocks?include_prices=false HTTP/1.1" 200 OK
+INFO:     127.0.0.1:62142 - "GET /stocks/trades/recent?limit=50 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:62144 - "GET /stocks?include_prices=false HTTP/1.1" 200 OK
+INFO:     127.0.0.1:62148 - "GET /stocks/trades/recent?limit=50 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:62150 - "GET /stocks?include_prices=true HTTP/1.1" 200 OK
+INFO:     127.0.0.1:62153 - "GET /stocks?include_prices=true HTTP/1.1" 200 OK
+INFO:     127.0.0.1:62164 - "GET /exposure/cashflow/monthly HTTP/1.1" 200 OK
+INFO:     127.0.0.1:62162 - "GET /exposure/by-ticker HTTP/1.1" 200 OK
+INFO:     127.0.0.1:62170 - "GET /exposure/cashflow/monthly HTTP/1.1" 200 OK
+INFO:     127.0.0.1:62169 - "GET /exposure/by-ticker HTTP/1.1" 200 OK
+INFO:     127.0.0.1:62197 - "GET /dashboard/expiring HTTP/1.1" 200 OK
+INFO:     127.0.0.1:62195 - "GET /dashboard/summary HTTP/1.1" 200 OK
+INFO:     127.0.0.1:62199 - "GET /benchmark/comparison HTTP/1.1" 200 OK
+INFO:     127.0.0.1:62205 - "GET /dashboard/expiring HTTP/1.1" 200 OK
+INFO:     127.0.0.1:62200 - "GET /stocks/trades/recent?limit=5 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:62204 - "GET /dashboard/summary HTTP/1.1" 200 OK
+INFO:     127.0.0.1:62208 - "GET /benchmark/comparison HTTP/1.1" 200 OK
+INFO:     127.0.0.1:62211 - "GET /stocks/trades/recent?limit=5 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:62288 - "GET /settings/ HTTP/1.1" 200 OK
+INFO:     127.0.0.1:62291 - "GET /settings/ HTTP/1.1" 200 OK
+INFO:     127.0.0.1:62805 - "POST /api/prices/manual HTTP/1.1" 404 Not Found
+INFO:     127.0.0.1:62806 - "POST /api/prices/manual HTTP/1.1" 404 Not Found
+INFO:     127.0.0.1:62807 - "POST /api/prices/manual HTTP/1.1" 404 Not Found
+INFO:     127.0.0.1:62808 - "POST /api/prices/manual HTTP/1.1" 404 Not Found
+INFO:     127.0.0.1:62979 - "POST /prices/manual HTTP/1.1" 422 Unprocessable Entity
+INFO:     127.0.0.1:62980 - "POST /prices/manual HTTP/1.1" 200 OK
+INFO:     127.0.0.1:62981 - "POST /prices/manual HTTP/1.1" 200 OK
+INFO:     127.0.0.1:62982 - "POST /prices/manual HTTP/1.1" 200 OK
+WARNING:  WatchFiles detected changes in 'routers/prices.py'. Reloading...
+INFO:     Shutting down
+INFO:     Waiting for application shutdown.
+INFO:     Application shutdown complete.
+INFO:     Finished server process [25450]
+/Users/sambhavgupta/Library/Python/3.9/lib/python/site-packages/urllib3/__init__.py:35: NotOpenSSLWarning: urllib3 v2 only supports OpenSSL 1.1.1+, currently the 'ssl' module is compiled with 'LibreSSL 2.8.3'. See: https://github.com/urllib3/urllib3/issues/3020
+  warnings.warn(
+INFO:     Started server process [26399]
+INFO:     Waiting for application startup.
+INFO:     Application startup complete.
+INFO:     127.0.0.1:63182 - "GET /settings/ HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63184 - "GET /settings/ HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63248 - "GET /settings/ HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63259 - "GET /stocks?include_prices=false HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63260 - "GET /stocks/trades/recent?limit=50 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63262 - "GET /stocks?include_prices=true HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63285 - "GET /settings/ HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63287 - "GET /settings/ HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63384 - "POST /prices/manual HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63385 - "POST /prices/manual HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63386 - "POST /prices/manual HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63387 - "POST /prices/manual HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63849 - "GET /settings/ HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63851 - "GET /settings/ HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63969 - "POST /prices/manual HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63991 - "GET /dashboard/summary HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63994 - "GET /dashboard/expiring HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63995 - "GET /benchmark/comparison HTTP/1.1" 200 OK
+INFO:     127.0.0.1:64001 - "GET /dashboard/expiring HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63996 - "GET /stocks/trades/recent?limit=5 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63999 - "GET /dashboard/summary HTTP/1.1" 200 OK
+INFO:     127.0.0.1:64005 - "GET /benchmark/comparison HTTP/1.1" 200 OK
+INFO:     127.0.0.1:64007 - "GET /stocks/trades/recent?limit=5 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:64043 - "GET /dashboard/expiring HTTP/1.1" 200 OK
+INFO:     127.0.0.1:64042 - "GET /dashboard/summary HTTP/1.1" 200 OK
+INFO:     127.0.0.1:64044 - "GET /benchmark/comparison HTTP/1.1" 200 OK
+INFO:     127.0.0.1:64047 - "GET /dashboard/expiring HTTP/1.1" 200 OK
+INFO:     127.0.0.1:64045 - "GET /stocks/trades/recent?limit=5 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:64049 - "GET /dashboard/summary HTTP/1.1" 200 OK
+INFO:     127.0.0.1:64052 - "GET /benchmark/comparison HTTP/1.1" 200 OK
+INFO:     127.0.0.1:64055 - "GET /stocks/trades/recent?limit=5 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:64086 - "GET /snapshots HTTP/1.1" 200 OK
+INFO:     127.0.0.1:64088 - "GET /snapshots/reconciliation-data?skip_prices=true HTTP/1.1" 200 OK
+INFO:     127.0.0.1:64091 - "GET /snapshots HTTP/1.1" 200 OK
+INFO:     127.0.0.1:64093 - "GET /snapshots/reconciliation-data?skip_prices=true HTTP/1.1" 200 OK
+INFO:     127.0.0.1:64096 - "GET /snapshots/reconciliation-data HTTP/1.1" 200 OK
+INFO:     127.0.0.1:64099 - "GET /snapshots/reconciliation-data HTTP/1.1" 200 OK
+INFO:     127.0.0.1:64608 - "GET /dashboard/expiring HTTP/1.1" 200 OK
+INFO:     127.0.0.1:64606 - "GET /dashboard/summary HTTP/1.1" 200 OK
+INFO:     127.0.0.1:64610 - "GET /benchmark/comparison HTTP/1.1" 200 OK
+INFO:     127.0.0.1:64614 - "GET /dashboard/expiring HTTP/1.1" 200 OK
+INFO:     127.0.0.1:64611 - "GET /stocks/trades/recent?limit=5 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:64616 - "GET /dashboard/summary HTTP/1.1" 200 OK
+INFO:     127.0.0.1:64619 - "GET /benchmark/comparison HTTP/1.1" 200 OK
+INFO:     127.0.0.1:64622 - "GET /stocks/trades/recent?limit=5 HTTP/1.1" 200 OK
