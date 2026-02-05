@@ -149,16 +149,24 @@ def get_prices_batch(tickers: list[str], db: Optional[Session] = None, force_ref
     return result
 
 
-def set_price_manually(ticker: str, price: float, db: Session, date_val: Optional[date] = None, source: str = "manual", commit_db: bool = True):
+def set_price_manually(ticker: str, price: float, db: Session, date_val: Optional[date] = None, source: str = "manual", commit_db: bool = True, asset_id: Optional[int] = None):
     """Manually set a price in the DB cache."""
     ticker = ticker.upper()
     target_date = date_val or date.today()
     
     try:
-        existing = db.query(AssetPrice).filter(
+        # If asset_id is provided, try to find an existing record for THAT specific asset on THAT date
+        query = db.query(AssetPrice).filter(
             AssetPrice.ticker == ticker,
             AssetPrice.price_date == target_date
-        ).first()
+        )
+        
+        if asset_id:
+            query = query.filter(AssetPrice.asset_id == asset_id)
+        else:
+            query = query.filter(AssetPrice.asset_id == None)
+            
+        existing = query.first()
         
         if existing:
             existing.price = price
@@ -170,7 +178,8 @@ def set_price_manually(ticker: str, price: float, db: Session, date_val: Optiona
                 price_date=target_date,
                 price=price,
                 source=source,
-                updated_at=datetime.now()
+                updated_at=datetime.now(),
+                asset_id=asset_id
             )
             db.add(new_price)
             

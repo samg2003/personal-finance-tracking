@@ -1,12 +1,12 @@
 
 import { useState, useEffect } from 'react';
-import { Plus, Trash2, ArrowUpRight, ArrowDownRight, Briefcase, History } from 'lucide-react';
+import { Plus, Trash2, ArrowUpRight, ArrowDownRight, Briefcase, History, Edit2, Check, X } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/Card';
 import { Button } from '@/components/ui/Button';
 import { Badge } from '@/components/ui/Badge';
 import { UnifiedTradeForm } from '@/components/UnifiedTradeForm';
 import { Modal } from '@/components/ui/Modal';
-import { getAssets, getRecentTrades, addUnifiedTrade } from '@/lib/api';
+import { getAssets, getRecentTrades, addUnifiedTrade, setManualPrice } from '@/lib/api';
 import { formatCurrency, formatPercent, formatDate, getGainLossClass, cn } from '@/lib/utils';
 
 export default function Trades() {
@@ -16,6 +16,9 @@ export default function Trades() {
     const [loading, setLoading] = useState(true);
     const [viewMode, setViewMode] = useState('open'); // 'open' or 'all'
     const [showTradeForm, setShowTradeForm] = useState(false);
+    const [editingAssetId, setEditingAssetId] = useState(null);
+    const [tempPrice, setTempPrice] = useState('');
+    const [isSavingPrice, setIsSavingPrice] = useState(false);
     const [selectedTrade, setSelectedTrade] = useState(null);
     const [isDetailModalOpen, setIsDetailModalOpen] = useState(false);
 
@@ -211,9 +214,27 @@ export default function Trades() {
                                             const totalValue = asset.current_value;
                                             const pnl = totalValue - totalCost;
                                             const pnlPercent = totalCost > 0 ? (pnl / totalCost * 100) : 0;
+                                            const currentPrice = asset.current_price || (asset.quantity > 0 ? totalValue / asset.quantity : 0);
+
+                                            const isEditing = editingAssetId === asset.id;
+
+                                            const handleSavePrice = async () => {
+                                                if (!tempPrice || isNaN(tempPrice)) return;
+                                                setIsSavingPrice(true);
+                                                try {
+                                                    await setManualPrice(asset.ticker, parseFloat(tempPrice), null, asset.id);
+                                                    setEditingAssetId(null);
+                                                    fetchData(); // Refresh to see updated valuation
+                                                } catch (err) {
+                                                    console.error("Failed to save price", err);
+                                                    alert("Failed to save price");
+                                                } finally {
+                                                    setIsSavingPrice(false);
+                                                }
+                                            };
 
                                             return (
-                                                <tr key={asset.id} className="border-b border-border/50 hover:bg-muted/20 transition-colors">
+                                                <tr key={asset.id} className="border-b border-border/50 hover:bg-muted/20 transition-colors group">
                                                     <td className="py-3">
                                                         <div className="font-semibold text-xs">{asset.display_name}</div>
                                                     </td>
@@ -234,7 +255,44 @@ export default function Trades() {
                                                         {formatCurrency(totalCost)}
                                                     </td>
                                                     <td className="py-3 text-right font-medium">
-                                                        {formatCurrency(totalValue)}
+                                                        {isEditing ? (
+                                                            <div className="flex items-center justify-end gap-1">
+                                                                <input
+                                                                    type="number"
+                                                                    step="0.01"
+                                                                    className="w-20 bg-background border border-primary/50 rounded px-1 py-0.5 text-right text-sm"
+                                                                    value={tempPrice}
+                                                                    onChange={e => setTempPrice(e.target.value)}
+                                                                    autoFocus
+                                                                    onKeyDown={e => {
+                                                                        if (e.key === 'Enter') handleSavePrice();
+                                                                        if (e.key === 'Escape') setEditingAssetId(null);
+                                                                    }}
+                                                                />
+                                                                <button onClick={handleSavePrice} disabled={isSavingPrice} className="text-emerald-500 hover:text-emerald-400">
+                                                                    <Check className="h-4 w-4" />
+                                                                </button>
+                                                                <button onClick={() => setEditingAssetId(null)} className="text-muted-foreground hover:text-foreground">
+                                                                    <X className="h-4 w-4" />
+                                                                </button>
+                                                            </div>
+                                                        ) : (
+                                                            <div className="flex items-center justify-end gap-2 group-hover:bg-muted/30 rounded px-1 -mr-1 transition-colors">
+                                                                <span>{formatCurrency(totalValue)}</span>
+                                                                <button
+                                                                    onClick={() => {
+                                                                        setEditingAssetId(asset.id);
+                                                                        setTempPrice(currentPrice.toFixed(2));
+                                                                    }}
+                                                                    className="opacity-0 group-hover:opacity-100 transition-opacity text-muted-foreground hover:text-primary"
+                                                                >
+                                                                    <Edit2 className="h-3 w-3" />
+                                                                </button>
+                                                            </div>
+                                                        )}
+                                                        <div className="text-[10px] text-muted-foreground">
+                                                            {isEditing ? 'price / unit' : `@ ${formatCurrency(currentPrice)}`}
+                                                        </div>
                                                     </td>
                                                     <td className={`py-3 text-right font-medium ${getGainLossClass(pnl)}`}>
                                                         <div className="flex flex-col items-end">

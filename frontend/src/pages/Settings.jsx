@@ -3,7 +3,7 @@ import { Card, CardHeader, CardTitle, CardContent, CardDescription } from '@/com
 import { Button } from '@/components/ui/Button';
 import { Input, Label } from '@/components/ui/Input';
 import { Save, AlertCircle, DollarSign, Trash2 } from 'lucide-react';
-import { updateSetting, setManualPrice, getPriceCache, deletePrice } from '@/lib/api';
+import { updateSetting, setManualPrice, getPriceCache, deletePrice, getAssets } from '@/lib/api';
 
 function PriceDataManager() {
     const [activeTab, setActiveTab] = useState('manual');
@@ -14,6 +14,8 @@ function PriceDataManager() {
     const [ticker, setTicker] = useState('');
     const [price, setPrice] = useState('');
     const [priceDate, setPriceDate] = useState('');
+    const [selectedAssetId, setSelectedAssetId] = useState('');
+    const [openAssets, setOpenAssets] = useState([]);
     const [loading, setLoading] = useState(false);
     const [message, setMessage] = useState(null);
 
@@ -39,18 +41,29 @@ function PriceDataManager() {
         }
     }, [activeTab]);
 
+    useEffect(() => {
+        getAssets(null, null, 'open')
+            .then(data => setOpenAssets(data))
+            .catch(err => console.error("Failed to load assets", err));
+    }, []);
+
     const handleSubmit = async (e) => {
         e.preventDefault();
-        if (!ticker || !price) return;
+        const finalTicker = selectedAssetId
+            ? openAssets.find(a => a.id === parseInt(selectedAssetId))?.ticker
+            : ticker;
+
+        if (!finalTicker || !price) return;
 
         setLoading(true);
         setMessage(null);
         try {
-            await setManualPrice(ticker, parseFloat(price), priceDate || null);
-            setMessage({ type: 'success', text: `Successfully set ${ticker.toUpperCase()} to $${price} ${priceDate ? `on ${priceDate}` : '(Today)'}` });
+            await setManualPrice(finalTicker, parseFloat(price), priceDate || null, selectedAssetId ? parseInt(selectedAssetId) : null);
+            setMessage({ type: 'success', text: `Successfully set ${finalTicker.toUpperCase()} to $${price} ${priceDate ? `on ${priceDate}` : '(Today)'}` });
             setTicker('');
             setPrice('');
             setPriceDate('');
+            setSelectedAssetId('');
             // Clear message after 3s
             setTimeout(() => setMessage(null), 3000);
             // Reload cache if open
@@ -107,15 +120,40 @@ function PriceDataManager() {
                     <>
                         <form onSubmit={handleSubmit} className="flex flex-col md:flex-row gap-4 items-end">
                             <div className="space-y-2 flex-1 w-full">
-                                <Label htmlFor="manual_ticker">Ticker</Label>
-                                <Input
-                                    id="manual_ticker"
-                                    value={ticker}
-                                    onChange={e => setTicker(e.target.value)}
-                                    placeholder="e.g. VOO"
-                                    className="uppercase"
-                                />
+                                <Label>Target Asset (Optional)</Label>
+                                <select
+                                    className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background file:border-0 file:bg-transparent file:text-sm file:font-medium placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
+                                    value={selectedAssetId}
+                                    onChange={e => {
+                                        setSelectedAssetId(e.target.value);
+                                        if (e.target.value) {
+                                            const asset = openAssets.find(a => a.id === parseInt(e.target.value));
+                                            if (asset) setTicker(asset.ticker);
+                                        }
+                                    }}
+                                >
+                                    <option value="">-- Manual Ticker Entry --</option>
+                                    <optgroup label="Open Positions">
+                                        {openAssets.map(a => (
+                                            <option key={a.id} value={a.id}>
+                                                {a.display_name} ({a.ticker})
+                                            </option>
+                                        ))}
+                                    </optgroup>
+                                </select>
                             </div>
+                            {!selectedAssetId && (
+                                <div className="space-y-2 flex-1 w-full animate-in slide-in-from-left-2 duration-200">
+                                    <Label htmlFor="manual_ticker">Ticker</Label>
+                                    <Input
+                                        id="manual_ticker"
+                                        value={ticker}
+                                        onChange={e => setTicker(e.target.value)}
+                                        placeholder="e.g. VOO"
+                                        className="uppercase"
+                                    />
+                                </div>
+                            )}
                             <div className="space-y-2 flex-1 w-full">
                                 <Label htmlFor="manual_price">Price ($)</Label>
                                 <Input

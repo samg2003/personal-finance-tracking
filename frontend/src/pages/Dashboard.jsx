@@ -20,7 +20,7 @@ import {
     getBenchmarkComparison,
     addStockTrade,
     addOptionStrategy,
-    getRecentTrades
+    getMonthlyCashflow
 } from '@/lib/api';
 import { formatCurrency, formatPercent, formatDate, getGainLossClass, cn } from '@/lib/utils';
 import {
@@ -34,6 +34,9 @@ import {
     PieChart as RechartsPie,
     Pie,
     Cell,
+    LineChart,
+    Line,
+    ReferenceLine
 } from 'recharts';
 
 const CHART_COLORS = {
@@ -48,7 +51,7 @@ export default function Dashboard() {
     const [summary, setSummary] = useState(null);
     const [alerts, setAlerts] = useState([]);
     const [benchmark, setBenchmark] = useState(null);
-    const [recentTrades, setRecentTrades] = useState([]);
+    const [cashflowData, setCashflowData] = useState([]);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState(null);
 
@@ -57,16 +60,16 @@ export default function Dashboard() {
     const fetchData = async () => {
         try {
             setLoading(true);
-            const [summaryData, alertsData, benchmarkData, tradesData] = await Promise.all([
+            const [summaryData, alertsData, benchmarkData, cashflowRes] = await Promise.all([
                 getDashboardSummary(),
                 getExpiringAlerts(),
                 getBenchmarkComparison(),
-                getRecentTrades(5),
+                getMonthlyCashflow()
             ]);
             setSummary(summaryData);
             setAlerts(alertsData);
             setBenchmark(benchmarkData);
-            setRecentTrades(tradesData);
+            setCashflowData(cashflowRes.cashflows || []);
         } catch (err) {
             setError(err.message);
         } finally {
@@ -239,6 +242,7 @@ export default function Dashboard() {
                                     <YAxis
                                         tick={{ fill: '#94a3b8', fontSize: 12 }}
                                         tickFormatter={(v) => `$${(v / 1000).toFixed(0)}k`}
+                                        domain={['auto', 'auto']}
                                     />
                                     <Tooltip
                                         contentStyle={{
@@ -281,10 +285,88 @@ export default function Dashboard() {
                     </CardContent>
                 </Card>
 
+                {/* Deposit Chart */}
+                <Card className="glass">
+                    <CardHeader>
+                        <CardTitle className="flex items-center gap-2">
+                            <DollarSign className="h-5 w-5 text-emerald-400" />
+                            Net Capital Flow
+                        </CardTitle>
+                    </CardHeader>
+                    <CardContent>
+                        {cashflowData.length > 0 ? (
+                            <ResponsiveContainer width="100%" height={300}>
+                                <LineChart data={cashflowData}>
+                                    <XAxis dataKey="month" tick={{ fill: '#94a3b8', fontSize: 12 }} />
+                                    <YAxis
+                                        tick={{ fill: '#94a3b8', fontSize: 12 }}
+                                        tickFormatter={(v) => `$${(v / 1000).toFixed(0)}k`}
+                                    />
+                                    <Tooltip
+                                        cursor={{ stroke: 'rgba(255,255,255,0.1)', strokeWidth: 2 }}
+                                        contentStyle={{
+                                            backgroundColor: 'hsl(222.2 84% 6.5%)',
+                                            border: '1px solid hsl(217.2 32.6% 17.5%)',
+                                            borderRadius: '8px'
+                                        }}
+                                        itemStyle={{ color: '#fff' }}
+                                        labelStyle={{ color: '#fff' }}
+                                        formatter={(value) => [formatCurrency(value), 'Net Flow']}
+                                    />
+                                    <ReferenceLine y={0} stroke="#475569" strokeDasharray="3 3" />
+                                    <Line
+                                        type="monotone"
+                                        dataKey="estimated_deposit"
+                                        name="Net Flow"
+                                        stroke="#22c55e"
+                                        strokeWidth={2}
+                                        dot={(props) => {
+                                            const { cx, cy, payload } = props;
+                                            const color = payload.estimated_deposit >= 0 ? '#22c55e' : '#ef4444';
+                                            return (
+                                                <circle key={props.key} cx={cx} cy={cy} r={4} stroke={color} strokeWidth={2} fill="#0f172a" />
+                                            );
+                                        }}
+                                    />
+                                </LineChart>
+                            </ResponsiveContainer>
+                        ) : (
+                            <div className="flex items-center justify-center h-[300px] text-muted-foreground">
+                                <div className="text-center">
+                                    <BarChart3 className="h-12 w-12 mx-auto mb-2 opacity-50" />
+                                    <p>No deposit data yet</p>
+                                </div>
+                            </div>
+                        )}
+                    </CardContent>
+                </Card>
+            </div>
+
+            {/* Bottom Row */}
+            <div className="grid gap-6 lg:grid-cols-2">
+                {/* Expiring Options */}
+                <Card className="glass">
+                    <CardHeader>
+                        <CardTitle className="flex items-center gap-2">
+                            <AlertTriangle className="h-5 w-5 text-orange-400" />
+                            Expiring Soon
+                            {alerts.length > 0 && (
+                                <Badge variant="warning">{alerts.length}</Badge>
+                            )}
+                        </CardTitle>
+                    </CardHeader>
+                    <CardContent>
+                        <ExpiryAlerts alerts={alerts} />
+                    </CardContent>
+                </Card>
+
                 {/* Allocation Pie Chart */}
                 <Card className="glass">
                     <CardHeader>
-                        <CardTitle>Asset Allocation</CardTitle>
+                        <CardTitle className="flex items-center gap-2">
+                            <PieChart className="h-5 w-5 text-emerald-400" />
+                            Asset Allocation
+                        </CardTitle>
                     </CardHeader>
                     <CardContent>
                         {allocationData.length > 0 ? (
@@ -322,67 +404,7 @@ export default function Dashboard() {
                                 <div className="text-center">
                                     <PieChart className="h-12 w-12 mx-auto mb-2 opacity-50" />
                                     <p>No allocation data</p>
-                                    <p className="text-sm">Add trades or create a snapshot</p>
                                 </div>
-                            </div>
-                        )}
-                    </CardContent>
-                </Card>
-            </div>
-
-            {/* Bottom Row */}
-            <div className="grid gap-6 lg:grid-cols-2">
-                {/* Expiring Options */}
-                <Card className="glass">
-                    <CardHeader>
-                        <CardTitle className="flex items-center gap-2">
-                            <AlertTriangle className="h-5 w-5 text-orange-400" />
-                            Expiring Soon
-                            {alerts.length > 0 && (
-                                <Badge variant="warning">{alerts.length}</Badge>
-                            )}
-                        </CardTitle>
-                    </CardHeader>
-                    <CardContent>
-                        <ExpiryAlerts alerts={alerts} />
-                    </CardContent>
-                </Card>
-
-                {/* Recent Trades */}
-                <Card className="glass">
-                    <CardHeader>
-                        <CardTitle>Recent Trades</CardTitle>
-                    </CardHeader>
-                    <CardContent>
-                        {recentTrades.length > 0 ? (
-                            <div className="space-y-2">
-                                {recentTrades.map((trade) => (
-                                    <div
-                                        key={trade.id}
-                                        className="flex items-center justify-between p-3 rounded-lg bg-muted/30"
-                                    >
-                                        <div className="flex items-center gap-3">
-                                            <Badge variant={trade.action === 'buy' ? 'success' : 'destructive'}>
-                                                {trade.action.toUpperCase()}
-                                            </Badge>
-                                            <div className="flex flex-col">
-                                                <span className="font-medium">{trade.display_name || trade.ticker}</span>
-                                                {trade.display_name && trade.display_name !== trade.ticker && (
-                                                    <span className="text-[10px] text-muted-foreground uppercase">{trade.ticker}</span>
-                                                )}
-                                            </div>
-                                        </div>
-                                        <div className="text-right">
-                                            <div className="font-medium">{trade.quantity} @ {formatCurrency(trade.price_per_unit)}</div>
-                                            <div className="text-sm text-muted-foreground">{formatDate(trade.trade_date)}</div>
-                                        </div>
-                                    </div>
-                                ))}
-                            </div>
-                        ) : (
-                            <div className="text-center py-8 text-muted-foreground">
-                                <TrendingUp className="h-8 w-8 mx-auto mb-2 opacity-50" />
-                                <p>No trades yet</p>
                             </div>
                         )}
                     </CardContent>

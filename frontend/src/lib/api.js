@@ -136,10 +136,10 @@ export async function bulkImportPortfolio(data) {
 
 // ============ PRICES ============
 
-export async function setManualPrice(ticker, price, price_date = null) {
+export async function setManualPrice(ticker, price, price_date = null, assetId = null) {
     return fetchApi('/prices/manual', {
         method: 'POST',
-        body: { ticker, price, price_date },
+        body: { ticker, price, price_date, asset_id: assetId },
     });
 }
 

@@ -338,7 +338,20 @@ export default function Snapshots() {
         const stocksTotal = Object.values(stockValues).reduce((sum, v) => sum + (v || 0), 0);
         const optionsTotal = Object.values(optionValues).reduce((sum, v) => sum + (v || 0), 0);
         const total = stocksTotal + optionsTotal + cashBalance;
-        return { stocksTotal, optionsTotal, total };
+
+        // Enhanced real-time metrics
+        let estimatedDeposit = 0;
+        let marketGainLoss = 0;
+        if (reconcileData) {
+            const lastCash = reconcileData.last_cash_balance || 0;
+            const lastTotal = reconcileData.last_total_value || 0;
+            const netTradeFlow = reconcileData.net_trade_flow_since_last || 0;
+
+            estimatedDeposit = (cashBalance - lastCash) - netTradeFlow;
+            marketGainLoss = (total - lastTotal) - estimatedDeposit;
+        }
+
+        return { stocksTotal, optionsTotal, total, estimatedDeposit, marketGainLoss };
     };
 
     const handleSaveSnapshot = async () => {
@@ -431,13 +444,20 @@ export default function Snapshots() {
         const prev = snapshots[i + 1];
         let change = null;
         let changePercent = null;
+        let marketChange = null;
 
         if (prev) {
             change = snapshot.total_portfolio_value - prev.total_portfolio_value;
             changePercent = (change / prev.total_portfolio_value) * 100;
+
+            // Find matching cashflow for market change calculation
+            const cf = cashflowData.find(c => c.snapshot_date === snapshot.snapshot_date);
+            if (cf) {
+                marketChange = change - cf.estimated_deposit;
+            }
         }
 
-        return { ...snapshot, change, changePercent };
+        return { ...snapshot, change, changePercent, marketChange };
     });
 
     // Chart data
@@ -520,9 +540,24 @@ export default function Snapshots() {
                                             Add Missing Trade
                                         </Button>
                                     </div>
-                                    <div className="text-right">
-                                        <div className="text-sm text-muted-foreground">Portfolio Total</div>
-                                        <div className="text-3xl font-bold">{formatCurrency(totals.total)}</div>
+                                    <div className="flex items-center gap-6">
+                                        <div className="text-right">
+                                            <div className="text-xs text-muted-foreground">Portfolio Total</div>
+                                            <div className="text-3xl font-bold">{formatCurrency(totals.total)}</div>
+                                        </div>
+                                        <div className="h-10 w-px bg-border/50" />
+                                        <div className="text-right">
+                                            <div className="text-[10px] uppercase font-bold text-muted-foreground/60 tracking-wider">Deposited/Withdrawal</div>
+                                            <div className={cn("text-lg font-bold tracking-tighter", totals.estimatedDeposit >= 0 ? "text-emerald-400" : "text-orange-400")}>
+                                                {totals.estimatedDeposit >= 0 ? '+' : ''}{formatCurrency(totals.estimatedDeposit)}
+                                            </div>
+                                        </div>
+                                        <div className="text-right">
+                                            <div className="text-[10px] uppercase font-bold text-muted-foreground/60 tracking-wider">Market Gain/Loss</div>
+                                            <div className={cn("text-lg font-bold tracking-tighter", getGainLossClass(totals.marketGainLoss))}>
+                                                {totals.marketGainLoss >= 0 ? '+' : ''}{formatCurrency(totals.marketGainLoss)}
+                                            </div>
+                                        </div>
                                     </div>
                                 </div>
                             </CardContent>
@@ -724,59 +759,6 @@ export default function Snapshots() {
                         </Card>
                     )}
 
-                    {/* Cashflow Chart */}
-                    {cashflowData.length > 0 && (
-                        <Card className="glass">
-                            <CardHeader>
-                                <CardTitle>Net Capital Flow (Deposits & Withdrawals)</CardTitle>
-                            </CardHeader>
-                            <CardContent>
-                                <ResponsiveContainer width="100%" height={300}>
-                                    <LineChart data={cashflowData}>
-                                        <XAxis dataKey="month" tick={{ fill: '#94a3b8', fontSize: 12 }} />
-                                        <YAxis
-                                            tick={{ fill: '#94a3b8', fontSize: 12 }}
-                                            tickFormatter={(v) => `$${(v / 1000).toFixed(0)}k`}
-                                        />
-                                        <Tooltip
-                                            cursor={{ stroke: 'rgba(255,255,255,0.1)', strokeWidth: 2 }}
-                                            contentStyle={{
-                                                backgroundColor: 'hsl(222.2 84% 6.5%)',
-                                                border: '1px solid hsl(217.2 32.6% 17.5%)',
-                                                borderRadius: '8px'
-                                            }}
-                                            itemStyle={{ color: '#fff' }}
-                                            labelStyle={{ color: '#fff' }}
-                                            formatter={(value, name) => [formatCurrency(value), name === 'estimated_deposit' ? 'Net Flow' : name]}
-                                            labelFormatter={(label) => `Month: ${label}`}
-                                        />
-                                        <ReferenceLine y={0} stroke="#475569" strokeDasharray="3 3" />
-                                        <defs>
-                                            <linearGradient id="lineColor" x1="0" y1="0" x2="0" y2="1">
-                                                <stop offset="5%" stopColor="#22c55e" stopOpacity={1} />
-                                                <stop offset="95%" stopColor="#ef4444" stopOpacity={1} />
-                                            </linearGradient>
-                                        </defs>
-                                        {/* Dynamic color logic is hard in single line, defaulting to primary green for now or using custom dot */}
-                                        <Line
-                                            type="monotone"
-                                            dataKey="estimated_deposit"
-                                            name="Net Flow"
-                                            stroke="#22c55e"
-                                            strokeWidth={2}
-                                            dot={(props) => {
-                                                const { cx, cy, payload } = props;
-                                                const color = payload.estimated_deposit >= 0 ? '#22c55e' : '#ef4444';
-                                                return (
-                                                    <circle key={props.key} cx={cx} cy={cy} r={4} stroke={color} strokeWidth={2} fill="#0f172a" />
-                                                );
-                                            }}
-                                        />
-                                    </LineChart>
-                                </ResponsiveContainer>
-                            </CardContent>
-                        </Card>
-                    )}
 
                     {/* Snapshots List */}
                     <Card className="glass">
@@ -807,8 +789,15 @@ export default function Snapshots() {
                                                     <div className="text-right">
                                                         <div className="text-xl font-bold">{formatCurrency(snapshot.total_portfolio_value)}</div>
                                                         {snapshot.change !== null && (
-                                                            <div className={`text-sm ${getGainLossClass(snapshot.change)}`}>
-                                                                {formatCurrency(snapshot.change)} ({formatPercent(snapshot.changePercent)})
+                                                            <div className="space-y-0.5 mt-1">
+                                                                <div className={cn("text-[10px] font-bold uppercase py-0.5 px-2 rounded-full w-fit ml-auto", snapshot.change >= 0 ? "bg-emerald-500/10 text-emerald-400" : "bg-orange-500/10 text-orange-400")}>
+                                                                    Total: {snapshot.change >= 0 ? '+' : ''}{formatCurrency(snapshot.change)} ({formatPercent(snapshot.changePercent)})
+                                                                </div>
+                                                                {snapshot.marketChange !== null && (
+                                                                    <div className={cn("text-[10px] font-bold uppercase py-0.5 px-2 rounded-full w-fit ml-auto", snapshot.marketChange >= 0 ? "bg-blue-500/10 text-blue-400" : "bg-red-500/10 text-red-400")}>
+                                                                        Market: {snapshot.marketChange >= 0 ? '+' : ''}{formatCurrency(snapshot.marketChange)}
+                                                                    </div>
+                                                                )}
                                                             </div>
                                                         )}
                                                     </div>

@@ -162,6 +162,19 @@ def get_reconciliation_data(db: Session = Depends(get_db)):
 
     last_snapshot = db.query(MonthlySnapshot).order_by(MonthlySnapshot.snapshot_date.desc()).first()
     
+    # Calculate net trade flow since last snapshot
+    net_trade_flow = 0
+    if last_snapshot:
+        from database import Trade, TradeAction
+        trades = db.query(Trade).filter(
+            Trade.trade_date > last_snapshot.snapshot_date
+        ).all()
+        for t in trades:
+            if t.action == TradeAction.SELL:
+                net_trade_flow += abs(t.total_amount)
+            else:
+                net_trade_flow -= abs(t.total_amount)
+
     from services.price_service import get_sp500_price
     voo_price = get_sp500_price(db=db)
 
@@ -171,6 +184,8 @@ def get_reconciliation_data(db: Session = Depends(get_db)):
         "options": options,
         "voo_price": round(voo_price, 2) if voo_price else None,
         "last_cash_balance": round(last_snapshot.cash_balance, 2) if last_snapshot else 0,
+        "last_total_value": round(last_snapshot.total_portfolio_value, 2) if last_snapshot else 0,
+        "net_trade_flow_since_last": round(net_trade_flow, 2),
         "stocks_total": round(sum(s["current_value"] for s in stocks), 2),
         "options_total": round(sum(o["current_value"] for o in options), 2)
     }

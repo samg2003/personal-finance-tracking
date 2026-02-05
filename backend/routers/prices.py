@@ -12,6 +12,7 @@ class ManualPriceRequest(BaseModel):
     ticker: str
     price: float
     price_date: Optional[date] = None
+    asset_id: Optional[int] = None
 
 class AssetPriceResponse(BaseModel):
     id: int
@@ -67,11 +68,12 @@ def set_manual_price(data: ManualPriceRequest, db: Session = Depends(get_db)):
     if data.price <= 0:
         raise HTTPException(status_code=400, detail="Price must be positive")
     
-    set_price_manually(data.ticker, data.price, db=db, date_val=data.price_date)
+    set_price_manually(data.ticker, data.price, db=db, date_val=data.price_date, asset_id=data.asset_id)
     return {
         "message": f"Set {data.ticker.upper()} price to ${data.price} for {data.price_date or date.today()}", 
         "ticker": data.ticker, 
-        "price": data.price
+        "price": data.price,
+        "asset_id": data.asset_id
     }
 
 @router.get("/{ticker}")
