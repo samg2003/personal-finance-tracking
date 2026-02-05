@@ -6,13 +6,24 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from contextlib import asynccontextmanager
 
-from database import init_db
+from database import init_db, SessionLocal
 from routers import assets, snapshots, benchmark, bulk, exposure, settings, prices, dashboard
+from services.price_service import refresh_all_open_positions
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
-    """Initialize database on startup."""
+    """Initialize database and refresh prices on startup."""
     init_db()
+    
+    # Refresh stock prices on startup
+    try:
+        db = SessionLocal()
+        refreshed = refresh_all_open_positions(db)
+        print(f"Refreshed {len(refreshed)} stock prices on startup")
+        db.close()
+    except Exception as e:
+        print(f"Price refresh on startup failed: {e}")
+    
     yield
 
 app = FastAPI(
@@ -48,4 +59,4 @@ def root():
 
 if __name__ == "__main__":
     import uvicorn
-    uvicorn.run(app, host="0.0.0.0", port=8000)
+    uvicorn.run("main:app", host="0.0.0.0", port=8000, reload=True)

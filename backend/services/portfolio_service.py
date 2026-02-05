@@ -193,6 +193,7 @@ class PortfolioService:
                 asset.status = AssetStatus.CLOSED
         
         # 3. Record Trade in Ledger
+        skip_cash_update = trade_data.get("skip_cash_update", False)
         db_trade = Trade(
             asset_id=asset.id,
             trade_date=trade_date,
@@ -201,11 +202,26 @@ class PortfolioService:
             price_per_unit=trade_data["price_per_unit"],
             total_amount=trade_data["total_amount"],
             underlying_price=trade_data.get("underlying_price"),
-            notes=trade_data.get("notes")
+            notes=trade_data.get("notes"),
+            is_grant=1 if skip_cash_update else 0
         )
         db.add(db_trade)
         
-        # 4. Update Price Cache (if stock)
+        # 4. Update Cash Balance (only for trades AFTER the latest snapshot date)
+        if not skip_cash_update:
+            latest_snapshot = db.query(MonthlySnapshot).order_by(MonthlySnapshot.snapshot_date.desc()).first()
+            # Only update cash if this trade is AFTER the snapshot (don't modify historical snapshots)
+            if latest_snapshot and trade_date > latest_snapshot.snapshot_date:
+                if trade_data["action"] == "buy":
+                    # Buying reduces cash
+                    latest_snapshot.cash_balance -= trade_data["total_amount"]
+                    logger.info(f"Cash reduced by ${trade_data['total_amount']:.2f} for {ticker} buy. New balance: ${latest_snapshot.cash_balance:.2f}")
+                elif trade_data["action"] == "sell":
+                    # Selling increases cash
+                    latest_snapshot.cash_balance += trade_data["total_amount"]
+                    logger.info(f"Cash increased by ${trade_data['total_amount']:.2f} for {ticker} sell. New balance: ${latest_snapshot.cash_balance:.2f}")
+        
+        # 5. Update Price Cache (if stock)
         if asset_type == AssetType.STOCK and trade_date >= date.today():
             PortfolioService._update_price_cache(db, ticker, trade_data["price_per_unit"], trade_date, asset_id=asset.id)
         elif asset_type == AssetType.OPTION:
@@ -266,11 +282,11 @@ class PortfolioService:
             asset = asset_map.get(av["id"])
             if not asset: continue
             
-            val = av["current_value"]
+            val = round(av["current_value"], 2)
             if asset.asset_type == AssetType.STOCK:
                 stocks_total += val
                 # Save unit price specifically for this stock asset
-                unit_price = val / asset.quantity if asset.quantity > 0 else 0
+                unit_price = round(val / asset.quantity, 2) if asset.quantity > 0 else 0
                 if unit_price > 0:
                     PortfolioService._save_snapshot_price(db, asset.ticker, unit_price, snapshot_date, asset_id=asset.id)
                 
@@ -283,7 +299,7 @@ class PortfolioService:
                 })
             else:
                 options_total += val
-                implied_unit_price = val / asset.quantity if asset.quantity > 0 else val
+                implied_unit_price = round(val / asset.quantity, 2) if asset.quantity > 0 else val
                 PortfolioService._save_snapshot_price(db, asset.ticker, implied_unit_price, snapshot_date, asset_id=asset.id)
                 
                 snapshot_details["options"].append({
@@ -295,7 +311,10 @@ class PortfolioService:
                     "current_value": val
                 })
 
-        total_value = stocks_total + options_total + cash_balance
+        stocks_total = round(stocks_total, 2)
+        options_total = round(options_total, 2)
+        cash_balance = round(cash_balance, 2)
+        total_value = round(stocks_total + options_total + cash_balance, 2)
         db_snapshot = MonthlySnapshot(
             snapshot_date=snapshot_date,
             total_stocks_value=stocks_total,
@@ -336,6 +355,20 @@ class PortfolioService:
             raise Exception(f"Cannot delete trade: Snapshot exists on or after {trade.trade_date}")
             
         asset = trade.asset
+        
+        # Reverse cash impact if this was NOT a grant trade AND trade is after snapshot date
+        if not trade.is_grant:
+            latest_snapshot = db.query(MonthlySnapshot).order_by(MonthlySnapshot.snapshot_date.desc()).first()
+            # Only reverse cash if this trade was AFTER the snapshot (matches add logic)
+            if latest_snapshot and trade.trade_date > latest_snapshot.snapshot_date:
+                if trade.action == TradeAction.BUY:
+                    # Deleting a buy = refund cash
+                    latest_snapshot.cash_balance += trade.total_amount
+                    logger.info(f"Cash refunded ${trade.total_amount:.2f} for deleted {asset.ticker} buy. New balance: ${latest_snapshot.cash_balance:.2f}")
+                elif trade.action == TradeAction.SELL:
+                    # Deleting a sell = take back cash
+                    latest_snapshot.cash_balance -= trade.total_amount
+                    logger.info(f"Cash reduced ${trade.total_amount:.2f} for deleted {asset.ticker} sell. New balance: ${latest_snapshot.cash_balance:.2f}")
         
         # Remove cached price for this trade date if exists
         # This keeps the price history clean if the trade established a price point

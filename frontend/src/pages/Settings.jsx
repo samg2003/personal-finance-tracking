@@ -20,8 +20,12 @@ function PriceDataManager() {
     const loadCache = async () => {
         setLoadingCache(true);
         try {
-            const data = await getPriceCache(25);
-            setPrices(data);
+            const data = await getPriceCache(50);
+            // Sort by date (newest first)
+            const sorted = [...data].sort((a, b) =>
+                new Date(b.price_date) - new Date(a.price_date)
+            );
+            setPrices(sorted);
         } catch (err) {
             console.error(err);
         } finally {
@@ -156,7 +160,6 @@ function PriceDataManager() {
                                         <th className="p-2 font-medium">Ticker</th>
                                         <th className="p-2 font-medium">Price</th>
                                         <th className="p-2 font-medium">Date</th>
-                                        <th className="p-2 font-medium">Source</th>
                                         <th className="p-2 font-medium">Source</th>
                                         <th className="p-2 font-medium">Updated</th>
                                         <th className="p-2 font-medium">Actions</th>

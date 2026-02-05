@@ -227,23 +227,42 @@ export default function Allocations() {
                         <CardContent className="px-1">
                             <div className="space-y-1">
                                 {exposures.slice(0, 10).map((e, idx) => (
-                                    <div key={idx} className="flex items-center justify-between p-4 rounded-lg hover:bg-white/5 transition-all group border border-transparent hover:border-white/5">
-                                        <div className="flex items-center gap-4">
+                                    <div key={idx} className="flex items-center justify-between p-4 rounded-xl hover:bg-white/5 transition-all group border border-transparent hover:border-white/5">
+                                        <div className="flex items-center gap-6">
                                             <div className="text-xl font-black text-muted-foreground/30 font-mono w-6">{(idx + 1).toString().padStart(2, '0')}</div>
-                                            <div>
+
+                                            <div className="flex flex-col">
                                                 <div className="font-black text-lg leading-tight tracking-tighter">{e.ticker}</div>
-                                                <div className="flex items-center gap-2 mt-0.5">
-                                                    <div className="h-1 w-24 bg-slate-800 rounded-full overflow-hidden">
-                                                        <div
-                                                            className="h-full bg-indigo-500 rounded-full"
-                                                            style={{ width: `${Math.min(e.percentage * 2, 100)}%` }}
-                                                        />
+                                                <div className="flex items-center gap-2 mt-1">
+                                                    <div className="h-1 w-24 bg-slate-800 rounded-full overflow-hidden flex">
+                                                        {e.stock_value > 0 && (
+                                                            <div
+                                                                className="h-full bg-blue-500 transition-all"
+                                                                style={{ width: `${(e.stock_value / e.total_value * 100)}%` }}
+                                                            />
+                                                        )}
+                                                        {e.options_value > 0 && (
+                                                            <div
+                                                                className="h-full bg-purple-500 transition-all"
+                                                                style={{ width: `${(e.options_value / e.total_value * 100)}%` }}
+                                                            />
+                                                        )}
                                                     </div>
-                                                    <span className="text-[10px] text-muted-foreground font-black uppercase">{e.percentage.toFixed(1)}% Weight</span>
+                                                    <span className="text-[9px] text-muted-foreground/60 font-bold uppercase whitespace-nowrap">
+                                                        {(e.stock_value / e.total_value * 100).toFixed(0)}% S / {(e.options_value / e.total_value * 100).toFixed(0)}% O
+                                                    </span>
+                                                </div>
+                                            </div>
+
+                                            <div className="flex flex-col items-start px-4 border-l border-white/10">
+                                                <div className="text-[10px] text-muted-foreground uppercase font-black tracking-widest">Weighting</div>
+                                                <div className="text-3xl font-black tracking-tighter text-primary">
+                                                    {e.percentage.toFixed(1)}<span className="text-sm ml-0.5 opacity-60">%</span>
                                                 </div>
                                             </div>
                                         </div>
-                                        <div className="text-right flex items-center gap-8">
+
+                                        <div className="text-right flex items-center gap-10">
                                             <div className="hidden md:block">
                                                 <div className="text-[10px] text-muted-foreground uppercase font-black tracking-widest text-right">Allocation</div>
                                                 <div className="font-bold text-sm">{formatCurrency(e.total_value)}</div>
@@ -287,9 +306,11 @@ export default function Allocations() {
                                         <tr className="border-b border-border/50 text-left text-xs uppercase text-muted-foreground tracking-wider">
                                             <th className="pb-3 px-2 font-semibold">Ticker</th>
                                             <th className="pb-3 px-2 font-semibold text-right">Shares</th>
-                                            <th className="pb-3 px-2 font-semibold text-right">Capital Value</th>
-                                            <th className="pb-3 px-2 font-semibold text-right">P&L</th>
-                                            <th className="pb-3 px-2 font-semibold text-right">% of Total Portfolio</th>
+                                            <th className="pb-3 px-2 font-semibold text-right">Avg Cost</th>
+                                            <th className="pb-3 px-2 font-semibold text-right">Current Price</th>
+                                            <th className="pb-3 px-2 font-semibold text-right">Market Value</th>
+                                            <th className="pb-3 px-2 font-semibold text-right">P/L</th>
+                                            <th className="pb-3 px-2 font-semibold text-right">Allocation</th>
                                         </tr>
                                     </thead>
                                     <tbody className="divide-y divide-border/30">
@@ -309,12 +330,14 @@ export default function Allocations() {
                                                     <td className="py-4 px-2 text-right font-medium text-muted-foreground">
                                                         {(item.stock_shares || 0).toLocaleString(undefined, { maximumFractionDigits: 3 })}
                                                     </td>
-                                                    <td className="py-4 px-2 text-right">
-                                                        <div className="font-bold">{formatCurrency(stockVal)}</div>
-                                                        <div className="text-[10px] text-muted-foreground flex justify-end gap-1">
-                                                            <span>Total Cost:</span>
-                                                            <span>{formatCurrency(stockCost)}</span>
-                                                        </div>
+                                                    <td className="py-4 px-2 text-right font-medium">
+                                                        {formatCurrency(item.stock_avg_cost || 0)}
+                                                    </td>
+                                                    <td className="py-4 px-2 text-right font-bold text-primary">
+                                                        {formatCurrency(item.stock_price || 0)}
+                                                    </td>
+                                                    <td className="py-4 px-2 text-right font-bold">
+                                                        {formatCurrency(stockVal)}
                                                     </td>
                                                     <td className="py-4 px-2 text-right">
                                                         <div className={cn("font-bold", getGainLossClass(stockPnl))}>
@@ -350,7 +373,7 @@ export default function Allocations() {
                     {/* Options Table Header (Dashed for layout) */}
                     <div className="hidden lg:grid grid-cols-12 gap-4 px-6 py-2 text-[10px] uppercase font-black tracking-widest text-muted-foreground/60">
                         <div className="col-span-3">Company / Ticker</div>
-                        <div className="col-span-2 text-right">Option Value</div>
+                        <div className="col-span-2 text-right">Total Current Value</div>
                         <div className="col-span-2 text-right">Total Cost</div>
                         <div className="col-span-2 text-right">Aggregate P&L</div>
                         <div className="col-span-2 text-right">Portfolio Share</div>
@@ -382,23 +405,28 @@ export default function Allocations() {
                                             </div>
                                             <div>
                                                 <div className="text-xl font-black tracking-tighter">{item.ticker}</div>
-                                                <div className="text-[10px] text-muted-foreground font-bold uppercase">
-                                                    {item.strategies?.length || 0} Open Strategies
+                                                <div className="flex items-center gap-2">
+                                                    <div className="text-[10px] text-muted-foreground font-bold uppercase">
+                                                        {item.strategies?.length || 0} Open Strategies
+                                                    </div>
+                                                    <Badge variant="outline" className="text-[9px] font-black py-0 px-1 border-primary/20 bg-primary/5 text-primary">
+                                                        Underlying: {formatCurrency(item.stock_price)}
+                                                    </Badge>
                                                 </div>
                                             </div>
                                         </div>
                                     </div>
 
-                                    {/* Option Value */}
+                                    {/* Total Current Value */}
                                     <div className="hidden lg:block lg:col-span-2 text-right">
                                         <div className="font-black text-lg">{formatCurrency(optVal)}</div>
-                                        <div className="text-[10px] text-muted-foreground uppercase font-bold">Market Extent</div>
+                                        <div className="text-[10px] text-muted-foreground uppercase font-bold">Total Current Value</div>
                                     </div>
 
                                     {/* Total Cost */}
                                     <div className="hidden lg:block lg:col-span-2 text-right">
                                         <div className="font-bold text-base text-foreground/80">{formatCurrency(optCost)}</div>
-                                        <div className="text-[10px] text-muted-foreground uppercase font-bold">Total Basis</div>
+                                        <div className="text-[10px] text-muted-foreground uppercase font-bold">Total Cost</div>
                                     </div>
 
                                     {/* P&L */}
@@ -461,21 +489,42 @@ export default function Allocations() {
                                                             </div>
                                                         </div>
 
-                                                        <div className="grid grid-cols-2 md:flex gap-4 lg:gap-8 text-right">
+                                                        <div className="grid grid-cols-2 md:grid-cols-5 gap-4 lg:gap-6 text-right">
+                                                            <div className="hidden lg:block w-28">
+                                                                <div className="text-[9px] uppercase text-muted-foreground font-black tracking-widest text-right">Underlying</div>
+                                                                <div className="flex flex-col items-end">
+                                                                    <div className="font-bold text-sm text-primary">
+                                                                        {strat.underlying_current_price ? formatCurrency(strat.underlying_current_price, 2) : '-'}
+                                                                    </div>
+                                                                    {(strat.underlying_entry_price && strat.underlying_entry_price > 0) && (
+                                                                        <div className="text-[10px] text-muted-foreground">
+                                                                            Initial: {formatCurrency(strat.underlying_entry_price, 2)}
+                                                                        </div>
+                                                                    )}
+                                                                </div>
+                                                                {strat.underlying_entry_price && strat.underlying_current_price && (
+                                                                    <div className={cn("text-[10px] font-bold text-right", getGainLossClass(strat.underlying_current_price - strat.underlying_entry_price))}>
+                                                                        {((strat.underlying_current_price / strat.underlying_entry_price - 1) * 100).toFixed(1)}%
+                                                                    </div>
+                                                                )}
+                                                            </div>
+                                                            <div>
+                                                                <div className="text-[9px] uppercase text-muted-foreground font-black tracking-widest">Total Cost</div>
+                                                                <div className="font-bold text-sm text-muted-foreground">{formatCurrency(stratCost)}</div>
+                                                            </div>
+                                                            <div>
+                                                                <div className="text-[9px] uppercase text-muted-foreground font-black tracking-widest">Total Current Value</div>
+                                                                <div className="font-black text-sm">{formatCurrency(stratVal)}</div>
+                                                            </div>
                                                             <div>
                                                                 <div className="text-[9px] uppercase text-muted-foreground font-black tracking-widest">Strategy P&L</div>
                                                                 <div className={cn("font-black text-sm", getGainLossClass(stratPnl))}>
                                                                     {stratPnl >= 0 ? '+' : ''}{formatCurrency(stratPnl)}
                                                                 </div>
                                                             </div>
-                                                            <div>
-                                                                <div className="text-[9px] uppercase text-muted-foreground font-black tracking-widest">Market Value</div>
-                                                                <div className="font-black text-sm">{formatCurrency(stratVal)}</div>
-                                                                <div className="text-[10px] text-muted-foreground/60 font-bold"> {stratPercent.toFixed(2)}% Weight</div>
-                                                            </div>
-                                                            <div className="hidden lg:block w-24">
-                                                                <div className="text-[9px] uppercase text-muted-foreground font-black tracking-widest">Entry Basis</div>
-                                                                <div className="font-bold text-sm text-foreground/70">{formatCurrency(stratCost)}</div>
+                                                            <div className="hidden lg:block">
+                                                                <div className="text-[9px] uppercase text-muted-foreground font-black tracking-widest">Weight</div>
+                                                                <div className="font-bold text-sm text-foreground/70">{stratPercent.toFixed(2)}%</div>
                                                             </div>
                                                         </div>
                                                     </div>

@@ -150,6 +150,10 @@ export async function deletePrice(id) {
     return fetchApi(`/prices/${id}`, { method: 'DELETE' });
 }
 
+export async function getLivePrice(ticker) {
+    return fetchApi(`/prices/${ticker}`);
+}
+
 // LEGACY MAPPINGS (for compatibility during migration)
 export const getStockHoldings = () => getAssets(null, 'stock');
 export const getOpenOptions = () => getAssets(null, 'option');

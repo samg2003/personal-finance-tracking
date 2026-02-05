@@ -17,45 +17,48 @@ class ValuationService:
     def get_asset_price(asset: Asset, db: Session, force_refresh: bool = False) -> float:
         """
         Get the current best-known price/unit for an asset.
-        Priority: Manual/Snapshot/Trade (AssetID) > Live (Ticker) > Global Last Known (Ticker) > Cost Basis
+        Stocks: Ticker-based cache (today) > Manual override > Historical
+        Options: Manual override > Snapshot > Cost basis
         """
         today = date.today()
 
-        # 1. Manual Override / Recent Cache for specific AssetID
-        # We check AssetPrice strictly for this asset_id
-        price_rec = db.query(AssetPrice).filter(
-            AssetPrice.asset_id == asset.id
-        ).order_by(AssetPrice.price_date.desc()).first()
-        
-        # If we have a price for today or it's a manual entry, use it
-        if price_rec:
-            if price_rec.price_date == today or price_rec.source == "manual":
-                 return price_rec.price
-
-        # 2. Live Price (Only for Stocks)
+        # For STOCKS: prioritize ticker-based cache from startup refresh
         if asset.asset_type == AssetType.STOCK:
-            live = fetch_live_price(asset.ticker, db, force_refresh)
-            if live: 
-                # Proactively update the cache for this specific asset_id
-                from services.portfolio_service import PortfolioService
-                PortfolioService._update_price_cache(db, asset.ticker, live, today, asset_id=asset.id)
+            # 1. Check today's cached price (from startup refresh)
+            live = fetch_live_price(asset.ticker, db=db)
+            if live:
                 return live
-
-        # 3. Snapshot / Historical fallback for specifically this AssetID
-        # (price_rec was already sorted by date desc, so use it if available)
-        if price_rec:
-            return price_rec.price
-
-        # 4. Global Fallback for Stocks (Ticker based, no asset_id)
-        if asset.asset_type == AssetType.STOCK:
+            
+            # 2. Fallback to asset-specific price (manual or snapshot)
+            price_rec = db.query(AssetPrice).filter(
+                AssetPrice.asset_id == asset.id
+            ).order_by(AssetPrice.price_date.desc()).first()
+            if price_rec:
+                return price_rec.price
+            
+            # 3. Global fallback (ticker only, no asset_id)
             last_global = db.query(AssetPrice).filter(
                 AssetPrice.ticker == asset.ticker,
                 AssetPrice.asset_id == None
             ).order_by(AssetPrice.price_date.desc()).first()
-            if last_global: return last_global.price
+            if last_global:
+                return last_global.price
+            
+            # 4. Last resort: cost basis
+            return asset.avg_cost_basis
 
-        # 5. Last Resort: Cost Basis
-        return asset.avg_cost_basis
+        # For OPTIONS: prioritize manual/snapshot prices
+        else:
+            # 1. Check asset-specific price (manual override, snapshot)
+            price_rec = db.query(AssetPrice).filter(
+                AssetPrice.asset_id == asset.id
+            ).order_by(AssetPrice.price_date.desc()).first()
+            
+            if price_rec:
+                return price_rec.price
+            
+            # 2. Last resort: cost basis
+            return asset.avg_cost_basis
 
     @staticmethod
     def get_portfolio_summary(db: Session) -> dict:
@@ -103,6 +106,30 @@ class ValuationService:
                             expiring_soon_count += 1
                     except: pass
 
+        # Get last snapshot data for reference
+        last_snapshot_date = latest_snapshot.snapshot_date.isoformat() if latest_snapshot else None
+        last_snapshot_value = latest_snapshot.total_portfolio_value if latest_snapshot else None
+
+        # Calculate invested capital:
+        # = cumulative deposits up to last snapshot + grants after last snapshot
+        from database import SP500Benchmark, Trade, TradeAction
+        
+        # Get cumulative deposits from benchmark data
+        latest_benchmark = db.query(SP500Benchmark).order_by(SP500Benchmark.month.desc()).first()
+        cumulative_deposits = latest_benchmark.cumulative_deposit if latest_benchmark else 0.0
+        
+        # Add grants (is_grant=1, BUY action) that happened after the last snapshot
+        pending_grants = 0.0
+        if latest_snapshot:
+            grant_trades = db.query(Trade).filter(
+                Trade.trade_date > latest_snapshot.snapshot_date,
+                Trade.is_grant == 1,
+                Trade.action == TradeAction.BUY
+            ).all()
+            pending_grants = sum(t.total_amount for t in grant_trades)
+        
+        invested_capital = cumulative_deposits + pending_grants
+
         return {
             "total_value": total_value,
             "stocks_value": stocks_value,
@@ -111,5 +138,8 @@ class ValuationService:
             "stocks_allocation": (stocks_value / total_value * 100) if total_value > 0 else 0,
             "options_allocation": (options_value / total_value * 100) if total_value > 0 else 0,
             "cash_allocation": (cash_balance / total_value * 100) if total_value > 0 else 0,
-            "expiring_soon_count": expiring_soon_count
+            "expiring_soon_count": expiring_soon_count,
+            "last_snapshot_date": last_snapshot_date,
+            "last_snapshot_value": last_snapshot_value,
+            "invested_capital": invested_capital,
         }

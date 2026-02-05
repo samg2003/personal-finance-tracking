@@ -80,7 +80,7 @@ def update_snapshot(snapshot_id: int, data: SnapshotUpdate, db: Session = Depend
                 asset_id = item.get("id")
                 
                 if ticker and qty > 0:
-                    unit_price = val / qty
+                    unit_price = round(val / qty, 2)
                     PortfolioService._save_snapshot_price(db, ticker, unit_price, snapshot.snapshot_date, asset_id=asset_id)
                     
         elif data.total_stocks_value is not None or data.total_options_value is not None:
@@ -143,10 +143,10 @@ def get_reconciliation_data(db: Session = Depends(get_db)):
             stocks.append({
                 "id": a.id,
                 "ticker": a.ticker,
-                "shares": a.quantity,
-                "current_price": price,
-                "current_value": a.quantity * price,
-                "avg_cost_basis": a.avg_cost_basis
+                "shares": round(a.quantity, 3), # Ticker/Shares usually 3 decimals
+                "current_price": round(price, 2),
+                "current_value": round(a.quantity * price, 2),
+                "avg_cost_basis": round(a.avg_cost_basis, 2)
             })
         else:
             options.append({
@@ -154,8 +154,8 @@ def get_reconciliation_data(db: Session = Depends(get_db)):
                 "ticker": a.ticker,
                 "display_name": a.display_name,
                 "quantity": a.quantity,
-                "current_price": price,
-                "current_value": a.quantity * price,
+                "current_price": round(price, 2),
+                "current_value": round(a.quantity * price, 2),
                 "expiration_date": a.metadata_json.get("expiration_date") if a.metadata_json else None,
                 "days_to_expiry": 0 # Logic could be added if needed
             })
@@ -169,10 +169,10 @@ def get_reconciliation_data(db: Session = Depends(get_db)):
         "snapshot_date": date.today().isoformat(),
         "stocks": stocks,
         "options": options,
-        "voo_price": voo_price,
-        "last_cash_balance": last_snapshot.cash_balance if last_snapshot else 0,
-        "stocks_total": sum(s["current_value"] for s in stocks),
-        "options_total": sum(o["current_value"] for o in options)
+        "voo_price": round(voo_price, 2) if voo_price else None,
+        "last_cash_balance": round(last_snapshot.cash_balance, 2) if last_snapshot else 0,
+        "stocks_total": round(sum(s["current_value"] for s in stocks), 2),
+        "options_total": round(sum(o["current_value"] for o in options), 2)
     }
 
 @router.post("/reconcile", response_model=MonthlySnapshotResponse)

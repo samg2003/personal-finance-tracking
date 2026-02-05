@@ -2,7 +2,7 @@ import { useState, useEffect } from 'react';
 import { Button } from './ui/Button';
 import { Input, Label, Select, Textarea } from './ui/Input';
 import { Modal } from './ui/Modal';
-import { getStockHoldings, getOpenOptions } from '@/lib/api';
+import { getStockHoldings, getOpenOptions, getLivePrice } from '@/lib/api';
 import { formatCurrency } from '@/lib/utils';
 
 const STRATEGY_TYPES = [
@@ -29,6 +29,7 @@ export function UnifiedTradeForm({ isOpen, onClose, onSubmitStock, onSubmitOptio
         price_per_share: '',
         total_value: '',
         trade_date: today,
+        isGrant: false,
     });
 
     // Sell stock fields
@@ -40,6 +41,7 @@ export function UnifiedTradeForm({ isOpen, onClose, onSubmitStock, onSubmitOptio
         total_value: '',
         trade_date: today,
         max_shares: 0,
+        isGrant: false,
     });
 
     // Option fields
@@ -60,6 +62,7 @@ export function UnifiedTradeForm({ isOpen, onClose, onSubmitStock, onSubmitOptio
         action: 'buy',
         leap_strike: '',
         short_call_strike: '',
+        isGrant: false,
     });
 
     // Fetch holdings when sell tab is active
@@ -74,6 +77,49 @@ export function UnifiedTradeForm({ isOpen, onClose, onSubmitStock, onSubmitOptio
                 .finally(() => setLoadingHoldings(false));
         }
     }, [tradeType, isOpen]);
+
+    // Live Price Auto-fill (Buy Stock)
+    useEffect(() => {
+        const t = buyData.ticker.trim();
+        if (t.length >= 1 && tradeType === 'buy') {
+            const timer = setTimeout(async () => {
+                try {
+                    const { price } = await getLivePrice(t);
+                    if (price) {
+                        setBuyData(prev => ({
+                            ...prev,
+                            price_per_share: price.toFixed(2),
+                            total_value: prev.shares ? (price * parseFloat(prev.shares)).toFixed(2) : prev.total_value
+                        }));
+                    }
+                } catch (err) {
+                    console.error("Price fetch failed", err);
+                }
+            }, 800);
+            return () => clearTimeout(timer);
+        }
+    }, [buyData.ticker, tradeType]);
+
+    // Live Price Auto-fill (Option Ticker)
+    useEffect(() => {
+        const t = optionData.ticker.trim();
+        if (t.length >= 1 && tradeType === 'option') {
+            const timer = setTimeout(async () => {
+                try {
+                    const { price } = await getLivePrice(t);
+                    if (price) {
+                        setOptionData(prev => ({
+                            ...prev,
+                            underlying_price_at_entry: price.toFixed(2)
+                        }));
+                    }
+                } catch (err) {
+                    console.error("Option underlying fetch failed", err);
+                }
+            }, 800);
+            return () => clearTimeout(timer);
+        }
+    }, [optionData.ticker, tradeType]);
 
     const handleBuyChange = (e) => {
         const { name, value } = e.target;
@@ -125,9 +171,23 @@ export function UnifiedTradeForm({ isOpen, onClose, onSubmitStock, onSubmitOptio
                     holding_id: value,
                     ticker: holding.ticker,
                     max_shares: holding.quantity || holding.shares,
-                    shares: '', // Reset shares
-                    total_value: '',
+                    shares: (holding.quantity || holding.shares || 0).toString(), // Default to full sell
+                    total_value: holding.current_price ? ((holding.quantity || holding.shares) * holding.current_price).toFixed(2) : '',
+                    price_per_share: holding.current_price ? holding.current_price.toFixed(2) : ''
                 }));
+
+                // If price not in holding, fetch live
+                if (!holding.current_price) {
+                    getLivePrice(holding.ticker).then(({ price }) => {
+                        if (price) {
+                            setSellData(prev => ({
+                                ...prev,
+                                price_per_share: price.toFixed(2),
+                                total_value: prev.shares ? (parseFloat(prev.shares) * price).toFixed(2) : ''
+                            }));
+                        }
+                    });
+                }
             }
         } else if (name === 'total_value') {
             setSellData(prev => {
@@ -180,6 +240,7 @@ export function UnifiedTradeForm({ isOpen, onClose, onSubmitStock, onSubmitOptio
                 price_per_unit: parseFloat(buyData.price_per_share),
                 total_amount: parseFloat(buyData.shares) * parseFloat(buyData.price_per_share),
                 trade_date: buyData.trade_date,
+                skip_cash_update: buyData.isGrant,
             });
         } else if (tradeType === 'sell') {
             // Determine if it's a stock or option based on holding_id
@@ -192,7 +253,8 @@ export function UnifiedTradeForm({ isOpen, onClose, onSubmitStock, onSubmitOptio
                 total_amount: parseFloat(sellData.shares) * parseFloat(sellData.price_per_share),
                 trade_date: sellData.trade_date,
                 asset_type: isOption ? 'option' : 'stock',
-                asset_id: parseInt(sellData.holding_id)
+                asset_id: parseInt(sellData.holding_id),
+                skip_cash_update: sellData.isGrant,
             });
         } else {
             const basePayload = {
@@ -208,6 +270,7 @@ export function UnifiedTradeForm({ isOpen, onClose, onSubmitStock, onSubmitOptio
                 underlying_price_at_entry: optionData.underlying_price_at_entry ? parseFloat(optionData.underlying_price_at_entry) : null,
                 trade_date: optionData.trade_date,
                 notes: optionData.notes || null,
+                skip_cash_update: optionData.isGrant,
             };
 
             switch (optionData.strategy_type) {
@@ -242,8 +305,8 @@ export function UnifiedTradeForm({ isOpen, onClose, onSubmitStock, onSubmitOptio
         }
 
         // Reset forms
-        setBuyData({ ticker: '', shares: '', price_per_share: '', total_value: '', trade_date: today });
-        setSellData({ holding_id: '', ticker: '', shares: '', price_per_share: '', total_value: '', trade_date: today, max_shares: 0 });
+        setBuyData({ ticker: '', shares: '', price_per_share: '', total_value: '', trade_date: today, isGrant: false });
+        setSellData({ holding_id: '', ticker: '', shares: '', price_per_share: '', total_value: '', trade_date: today, max_shares: 0, isGrant: false });
         onClose();
     };
 
@@ -377,6 +440,18 @@ export function UnifiedTradeForm({ isOpen, onClose, onSubmitStock, onSubmitOptio
                                 <Input type="number" step="0.01" name="total_value" value={buyData.total_value} onChange={handleBuyChange} placeholder="1500.00" required />
                             </div>
                         </div>
+                        <div className="flex items-center gap-2 mt-2">
+                            <input
+                                type="checkbox"
+                                id="buy_is_grant"
+                                checked={buyData.isGrant}
+                                onChange={(e) => setBuyData(prev => ({ ...prev, isGrant: e.target.checked }))}
+                                className="h-4 w-4 rounded border-border"
+                            />
+                            <Label htmlFor="buy_is_grant" className="text-sm text-muted-foreground cursor-pointer">
+                                Stock/Option Grant (don't update cash)
+                            </Label>
+                        </div>
                     </>
                 )}
 
@@ -490,6 +565,18 @@ export function UnifiedTradeForm({ isOpen, onClose, onSubmitStock, onSubmitOptio
                                 <Label>Trade Date</Label>
                                 <Input type="date" name="trade_date" value={optionData.trade_date} onChange={handleOptionChange} />
                             </div>
+                        </div>
+                        <div className="flex items-center gap-2 mt-2">
+                            <input
+                                type="checkbox"
+                                id="option_is_grant"
+                                checked={optionData.isGrant}
+                                onChange={(e) => setOptionData(prev => ({ ...prev, isGrant: e.target.checked }))}
+                                className="h-4 w-4 rounded border-border"
+                            />
+                            <Label htmlFor="option_is_grant" className="text-sm text-muted-foreground cursor-pointer">
+                                Option Grant (don't update cash)
+                            </Label>
                         </div>
                     </>
                 )}

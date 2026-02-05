@@ -90,6 +90,9 @@ class PortfolioSummary(BaseModel):
     options_allocation: float
     cash_allocation: float
     expiring_soon_count: int
+    last_snapshot_date: Optional[str] = None
+    last_snapshot_value: Optional[float] = None
+    invested_capital: Optional[float] = None
 
 
 class ExpiringOption(BaseModel):

@@ -85,6 +85,7 @@ class Trade(Base):
     total_amount = Column(Float, nullable=False) # Cash impact
     underlying_price = Column(Float) # Underlying price at time of trade
     notes = Column(Text)
+    is_grant = Column(Integer, default=1)  # 1 = grant (no cash impact), 0 = normal trade. Default 1 for backward compatibility.
     
     asset = relationship("Asset", back_populates="trades")
 

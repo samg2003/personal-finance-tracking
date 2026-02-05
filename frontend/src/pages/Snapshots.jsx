@@ -543,7 +543,7 @@ export default function Snapshots() {
                                             <div key={stock.id} className="flex items-center gap-4 p-3 bg-muted/30 rounded-lg">
                                                 <div className="w-20 font-semibold">{stock.ticker}</div>
                                                 <div className="flex-1 text-sm text-muted-foreground">
-                                                    {stock.shares.toFixed(3)} shares @ {formatCurrency(stock.current_price || stock.avg_cost_basis)}
+                                                    {stock.shares.toFixed(2)} shares @ {formatCurrency(stock.current_price || stock.avg_cost_basis)}
                                                 </div>
                                                 <div className="flex items-center gap-2">
                                                     <Label className="text-xs">Value:</Label>

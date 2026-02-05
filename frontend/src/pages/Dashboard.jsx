@@ -141,7 +141,7 @@ export default function Dashboard() {
             <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
                 <Card className={cn(
                     "glass border-l-4",
-                    summary?.total_value > (benchmark?.data_points?.[benchmark.data_points.length - 1]?.cumulative_deposit || 0)
+                    (summary?.total_value || 0) > (summary?.invested_capital || 0)
                         ? "border-l-emerald-500"
                         : "border-l-orange-500"
                 )}>
@@ -151,12 +151,14 @@ export default function Dashboard() {
                     </CardHeader>
                     <CardContent>
                         <div className="text-2xl font-bold">{formatCurrency(summary?.total_value || 0)}</div>
-                        <div className="flex items-center gap-2 mt-1">
-                            <span className="text-xs text-muted-foreground">Basis: {formatCurrency(benchmark?.data_points?.length > 0 ? benchmark.data_points[benchmark.data_points.length - 1].cumulative_deposit : 0)}</span>
-                            {summary?.total_value && benchmark?.data_points?.length > 0 && (
-                                <Badge variant={summary.total_value > benchmark.data_points[benchmark.data_points.length - 1].cumulative_deposit ? "success" : "warning"} className="text-[10px] px-1 py-0 h-4">
-                                    {summary.total_value > benchmark.data_points[benchmark.data_points.length - 1].cumulative_deposit ? '+' : ''}
-                                    {(((summary.total_value / benchmark.data_points[benchmark.data_points.length - 1].cumulative_deposit) - 1) * 100).toFixed(1)}%
+                        <div className="flex items-center gap-2 mt-1 flex-wrap">
+                            <span className="text-xs text-muted-foreground">
+                                Invested: {formatCurrency(summary?.invested_capital || 0)}
+                            </span>
+                            {summary?.total_value && summary?.invested_capital && (
+                                <Badge variant={summary.total_value > summary.invested_capital ? "success" : "warning"} className="text-[10px] px-1 py-0 h-4">
+                                    {summary.total_value > summary.invested_capital ? '+' : ''}
+                                    {formatCurrency(summary.total_value - summary.invested_capital)}
                                 </Badge>
                             )}
                         </div>

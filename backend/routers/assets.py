@@ -43,6 +43,12 @@ def get_assets(ticker: Optional[str] = None, asset_type: Optional[str] = None, d
                 days_to_expiry = (date.fromisoformat(exp_date_str) - date.today()).days
             except: pass
 
+        # For options, get current underlying stock price
+        underlying_current_price = None
+        if a.asset_type == AssetType.OPTION:
+            from services.price_service import get_current_price
+            underlying_current_price = get_current_price(a.ticker, db=db)
+
         result.append({
             "id": a.id,
             "ticker": a.ticker,
@@ -54,7 +60,8 @@ def get_assets(ticker: Optional[str] = None, asset_type: Optional[str] = None, d
             "current_value": a.quantity * price,
             "expiration_date": exp_date_str,
             "days_to_expiry": days_to_expiry,
-            "metadata": a.metadata_json
+            "metadata": a.metadata_json,
+            "underlying_current_price": underlying_current_price
         })
     return result
 
@@ -85,6 +92,14 @@ def get_recent_trades(limit: int = 20, db: Session = Depends(get_db)):
     result = []
     for t in trades:
         asset = db.query(Asset).filter(Asset.id == t.asset_id).first()
+        current_price = ValuationService.get_asset_price(asset, db) if asset else 0
+        current_val = (asset.quantity * current_price) if asset else 0
+        avg_cost = asset.avg_cost_basis if asset else 0
+        
+        # Calculate PNL relative to current asset status (if open)
+        pnl = (current_price - avg_cost) * asset.quantity if asset else 0
+        pnl_pct = (current_price / avg_cost - 1) * 100 if (asset and avg_cost > 0) else 0
+
         result.append({
             "id": t.id,
             "ticker": asset.ticker if asset else "UNKNOWN",
@@ -95,7 +110,13 @@ def get_recent_trades(limit: int = 20, db: Session = Depends(get_db)):
             "price_per_unit": t.price_per_unit,
             "total_amount": t.total_amount,
             "trade_date": t.trade_date,
-            "can_delete": not latest_snap_date or t.trade_date > latest_snap_date
+            "notes": t.notes,
+            "is_grant": t.is_grant == 1,
+            "can_delete": not latest_snap_date or t.trade_date > latest_snap_date,
+            "current_price": current_price,
+            "pnl": pnl,
+            "pnl_percent": pnl_pct,
+            "asset_status": asset.status.value if asset else "CLOSED"
         })
     return result
 @router.delete("/trades/{trade_id}")

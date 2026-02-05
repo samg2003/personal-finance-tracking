@@ -25,7 +25,10 @@ def get_dashboard_summary(db: Session = Depends(get_db)):
         stocks_allocation=summary["stocks_allocation"],
         options_allocation=summary["options_allocation"],
         cash_allocation=summary["cash_allocation"],
-        expiring_soon_count=summary["expiring_soon_count"]
+        expiring_soon_count=summary["expiring_soon_count"],
+        last_snapshot_date=summary.get("last_snapshot_date"),
+        last_snapshot_value=summary.get("last_snapshot_value"),
+        invested_capital=summary.get("invested_capital")
     )
 
 

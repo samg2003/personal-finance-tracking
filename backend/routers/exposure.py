@@ -55,6 +55,8 @@ def get_exposure_by_ticker(db: Session = Depends(get_db)):
             exposure[ticker]["stock_shares"] += asset.quantity
             exposure[ticker]["stock_value"] += val
             exposure[ticker]["stock_cost"] += cost
+            exposure[ticker]["stock_price"] = price # Current price
+            exposure[ticker]["stock_avg_cost"] = asset.avg_cost_basis
             total_stocks_value += val
             total_stocks_cost += cost
         else:
@@ -65,8 +67,36 @@ def get_exposure_by_ticker(db: Session = Depends(get_db)):
             
             # Metadata extraction
             metadata = asset.metadata_json
-            exp_date_str = metadata.get("expiration_date") if isinstance(metadata, dict) else None
+            if isinstance(metadata, str):
+                import json
+                try: metadata = json.loads(metadata)
+                except: metadata = {}
             
+            exp_date_str = metadata.get("expiration_date") if isinstance(metadata, dict) else None
+            underlying_entry = metadata.get("underlying_price_at_entry") if isinstance(metadata, dict) else None
+            
+            # Dynamic fetch if missing
+            if underlying_entry is None:
+                from database import Trade, TradeAction
+                from services.price_service import get_price
+                entry_trade = db.query(Trade).filter(
+                    Trade.asset_id == asset.id,
+                    Trade.action == TradeAction.BUY
+                ).order_by(Trade.trade_date.asc()).first()
+                
+                if entry_trade:
+                    underlying_entry = get_price(asset.ticker, target_date=entry_trade.trade_date, db=db)
+                    if underlying_entry:
+                        # Update and persist
+                        if isinstance(asset.metadata_json, dict):
+                            asset.metadata_json["underlying_price_at_entry"] = underlying_entry
+                            from sqlalchemy.orm.attributes import flag_modified
+                            flag_modified(asset, "metadata_json")
+                            db.commit()
+
+            from services.price_service import get_current_price
+            underlying_current = get_current_price(asset.ticker, db=db)
+
             exposure[ticker]["strategies"].append({
                 "id": asset.id,
                 "display_name": asset.display_name,
@@ -76,8 +106,13 @@ def get_exposure_by_ticker(db: Session = Depends(get_db)):
                 "pnl": val - cost,
                 "pnl_percent": ((val / cost - 1) * 100) if cost > 0 else 0,
                 "expiration": exp_date_str,
-                "type": metadata.get("strategy_type", "option") if isinstance(metadata, dict) else "option"
+                "type": metadata.get("strategy_type", "option") if isinstance(metadata, dict) else "option",
+                "underlying_entry_price": underlying_entry,
+                "underlying_current_price": underlying_current
             })
+            # Ensure top-level ticker has the current price for UI scannability
+            if exposure[ticker].get("stock_price") is None:
+                exposure[ticker]["stock_price"] = underlying_current
 
     # Total Portfolio Value
     portfolio_total = total_stocks_value + total_options_value + cash_balance
