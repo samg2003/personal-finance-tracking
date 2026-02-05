@@ -22,6 +22,16 @@ def get_assets(ticker: Optional[str] = None, asset_type: Optional[str] = None, d
         query = query.filter(Asset.asset_type == AssetType(asset_type))
     
     assets = query.all()
+    
+    # Auto-fix: Close any assets with qty <= 0 that are incorrectly OPEN
+    for a in assets:
+        if a.quantity <= 0:
+            a.status = AssetStatus.CLOSED
+    db.commit()
+    
+    # Re-fetch after potential auto-fix
+    assets = [a for a in assets if a.quantity > 0]
+    
     result = []
     for a in assets:
         price = ValuationService.get_asset_price(a, db)

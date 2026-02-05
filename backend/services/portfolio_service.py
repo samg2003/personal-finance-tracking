@@ -35,11 +35,13 @@ class PortfolioService:
         strikes = ""
         o_type = "" # C/P
         
-        # Helper to get field from metadata or nested strategy_details
+        # Helper to get field from metadata or nested strategy_details/leap
         def get_meta(key):
             val = metadata.get(key)
             if val is None and "strategy_details" in metadata:
                 val = metadata["strategy_details"].get(key)
+            if val is None and "leap" in metadata:
+                val = metadata["leap"].get(key)
             return val
 
         # Helper to format strike (strip .0 if integer)
