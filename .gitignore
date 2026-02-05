@@ -34,3 +34,6 @@ build/
 .gemini/
 .agent/
 brain/
+
+# Security Keys
+git-crypt-key.key
