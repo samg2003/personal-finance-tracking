@@ -10,7 +10,8 @@ import {
     Minus,
     Shield,
     AlertTriangle,
-    Gauge
+    Gauge,
+    Info
 } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/Card';
 import { Badge } from '@/components/ui/Badge';
@@ -38,6 +39,61 @@ const CHART_COLORS = {
     negative: '#ef4444',
 };
 
+// Info tooltips content for metrics
+const METRIC_INFO = {
+    alpha: {
+        title: "Alpha (Excess Return)",
+        description: "Measures your portfolio's outperformance vs the benchmark. Positive alpha means you're beating the market.",
+        benchmarks: "Industry 🎯: Elite funds target >3% annually. Any consistent positive alpha is good."
+    },
+    beta: {
+        title: "Beta",
+        description: "Measures volatility relative to the market. Beta of 1 = same volatility as S&P 500.",
+        benchmarks: "Industry 🎯: β < 1 = defensive, β = 1 = market-like, β > 1.5 = aggressive/risky."
+    },
+    sharpe: {
+        title: "Sharpe Ratio",
+        description: "Risk-adjusted return. Higher = better return per unit of risk taken.",
+        benchmarks: "Industry 🎯: < 0 = poor, 0-1 = acceptable, 1-2 = good, 2-3 = very good, > 3 = excellent."
+    },
+    maxDrawdown: {
+        title: "Max Drawdown",
+        description: "Largest peak-to-trough decline. Shows worst-case loss you would have experienced.",
+        benchmarks: "Industry 🎯: < 10% = conservative, 10-20% = moderate, > 20% = aggressive risk exposure."
+    },
+    volatility: {
+        title: "Volatility (Annualized)",
+        description: "Standard deviation of returns, annualized. Measures how much your portfolio fluctuates.",
+        benchmarks: "Industry 🎯: S&P 500 typically 15-20%. Lower = smoother ride, higher = wilder swings."
+    }
+};
+
+function InfoTooltip({ info }) {
+    const [isOpen, setIsOpen] = useState(false);
+
+    return (
+        <div className="relative inline-block">
+            <button
+                type="button"
+                className="text-muted-foreground hover:text-primary transition-colors ml-1"
+                onMouseEnter={() => setIsOpen(true)}
+                onMouseLeave={() => setIsOpen(false)}
+                onClick={() => setIsOpen(!isOpen)}
+            >
+                <Info className="h-3.5 w-3.5" />
+            </button>
+            {isOpen && (
+                <div className="absolute z-50 bottom-full left-1/2 -translate-x-1/2 mb-2 w-64 p-3 bg-background border border-border rounded-lg shadow-xl text-sm">
+                    <div className="font-semibold text-foreground mb-1">{info.title}</div>
+                    <div className="text-muted-foreground text-xs mb-2">{info.description}</div>
+                    <div className="text-xs text-primary border-t border-border pt-2">{info.benchmarks}</div>
+                    <div className="absolute bottom-0 left-1/2 -translate-x-1/2 translate-y-1/2 rotate-45 w-2 h-2 bg-background border-r border-b border-border"></div>
+                </div>
+            )}
+        </div>
+    );
+}
+
 function ReturnBadge({ value }) {
     const isPositive = value >= 0;
     return (
@@ -51,7 +107,7 @@ function ReturnBadge({ value }) {
     );
 }
 
-function MetricCard({ icon: Icon, label, value, subtext, color = 'default' }) {
+function MetricCard({ icon: Icon, label, value, subtext, color = 'default', info }) {
     const colorClasses = {
         default: 'text-foreground',
         green: 'text-green-500',
@@ -65,7 +121,10 @@ function MetricCard({ icon: Icon, label, value, subtext, color = 'default' }) {
                 <Icon className="h-5 w-5 text-primary" />
             </div>
             <div>
-                <div className="text-sm text-muted-foreground">{label}</div>
+                <div className="text-sm text-muted-foreground flex items-center">
+                    {label}
+                    {info && <InfoTooltip info={info} />}
+                </div>
                 <div className={cn('text-xl font-bold', colorClasses[color])}>
                     {value}
                 </div>
@@ -157,16 +216,18 @@ export default function Performance() {
                 <Card>
                     <CardContent className="pt-6">
                         <div className="text-sm text-muted-foreground">Portfolio Return</div>
-                        <div className="text-2xl font-bold mt-1">
-                            <ReturnBadge value={data.portfolio_return_percent} />
+                        <div className="flex items-baseline gap-2 mt-1">
+                            <span className="text-2xl font-bold">
+                                <ReturnBadge value={data.portfolio_return_percent} />
+                            </span>
+                            {data.portfolio_cagr != null && (
+                                <span className={cn("text-sm", data.portfolio_cagr >= 0 ? "text-green-500" : "text-red-500")}>
+                                    ({data.portfolio_cagr >= 0 ? '+' : ''}{data.portfolio_cagr}% CAGR)
+                                </span>
+                            )}
                         </div>
                         <div className="text-xs text-muted-foreground mt-1">
                             {formatCurrency(data.total_portfolio_return)} gain/loss
-                            {data.portfolio_cagr != null && (
-                                <span className={cn("ml-2", data.portfolio_cagr >= 0 ? "text-green-500" : "text-red-500")}>
-                                    • CAGR: {data.portfolio_cagr >= 0 ? '+' : ''}{data.portfolio_cagr}%
-                                </span>
-                            )}
                         </div>
                     </CardContent>
                 </Card>
@@ -174,16 +235,18 @@ export default function Performance() {
                 <Card>
                     <CardContent className="pt-6">
                         <div className="text-sm text-muted-foreground">S&P 500 Return</div>
-                        <div className="text-2xl font-bold mt-1">
-                            <ReturnBadge value={data.sp500_return_percent} />
+                        <div className="flex items-baseline gap-2 mt-1">
+                            <span className="text-2xl font-bold">
+                                <ReturnBadge value={data.sp500_return_percent} />
+                            </span>
+                            {data.sp500_cagr != null && (
+                                <span className={cn("text-sm", data.sp500_cagr >= 0 ? "text-green-500" : "text-red-500")}>
+                                    ({data.sp500_cagr >= 0 ? '+' : ''}{data.sp500_cagr}% CAGR)
+                                </span>
+                            )}
                         </div>
                         <div className="text-xs text-muted-foreground mt-1">
                             {formatCurrency(data.total_sp500_return)} hypothetical
-                            {data.sp500_cagr != null && (
-                                <span className={cn("ml-2", data.sp500_cagr >= 0 ? "text-green-500" : "text-red-500")}>
-                                    • CAGR: {data.sp500_cagr >= 0 ? '+' : ''}{data.sp500_cagr}%
-                                </span>
-                            )}
                         </div>
                     </CardContent>
                 </Card>
@@ -191,16 +254,18 @@ export default function Performance() {
                 <Card>
                     <CardContent className="pt-6">
                         <div className="text-sm text-muted-foreground">Excess Return (Alpha)</div>
-                        <div className="text-2xl font-bold mt-1">
-                            <ReturnBadge value={excess_return} />
+                        <div className="flex items-baseline gap-2 mt-1">
+                            <span className="text-2xl font-bold">
+                                <ReturnBadge value={excess_return} />
+                            </span>
+                            {data.cagr_alpha != null && (
+                                <span className={cn("text-sm", data.cagr_alpha >= 0 ? "text-green-500" : "text-red-500")}>
+                                    ({data.cagr_alpha >= 0 ? '+' : ''}{data.cagr_alpha}% CAGR)
+                                </span>
+                            )}
                         </div>
                         <div className="text-xs text-muted-foreground mt-1">
                             vs S&P 500 benchmark
-                            {data.cagr_alpha != null && (
-                                <span className={cn("ml-2", data.cagr_alpha >= 0 ? "text-green-500" : "text-red-500")}>
-                                    • CAGR Alpha: {data.cagr_alpha >= 0 ? '+' : ''}{data.cagr_alpha}%
-                                </span>
-                            )}
                         </div>
                     </CardContent>
                 </Card>
@@ -295,6 +360,7 @@ export default function Performance() {
                                             'Same as market'
                                 ) : 'Need more data'}
                                 color={risk_metrics.beta !== null && risk_metrics.beta > 1.5 ? 'yellow' : 'default'}
+                                info={METRIC_INFO.beta}
                             />
                             <MetricCard
                                 icon={Gauge}
@@ -309,6 +375,7 @@ export default function Performance() {
                                     risk_metrics.sharpe_ratio > 1 ? 'green' :
                                         risk_metrics.sharpe_ratio < 0 ? 'red' : 'default'
                                 ) : 'default'}
+                                info={METRIC_INFO.sharpe}
                             />
                             <MetricCard
                                 icon={AlertTriangle}
@@ -317,6 +384,7 @@ export default function Performance() {
                                 subtext="Largest peak-to-trough drop"
                                 color={risk_metrics.max_drawdown > 20 ? 'red' :
                                     risk_metrics.max_drawdown > 10 ? 'yellow' : 'default'}
+                                info={METRIC_INFO.maxDrawdown}
                             />
                             <MetricCard
                                 icon={BarChart3}
@@ -324,6 +392,7 @@ export default function Performance() {
                                 value={risk_metrics.volatility !== null ? `${risk_metrics.volatility.toFixed(1)}%` : 'N/A'}
                                 subtext={risk_metrics.sp500_volatility !== null ?
                                     `S&P 500: ${risk_metrics.sp500_volatility.toFixed(1)}%` : undefined}
+                                info={METRIC_INFO.volatility}
                             />
                         </div>
                     </CardContent>
