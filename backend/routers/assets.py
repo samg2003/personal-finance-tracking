@@ -14,8 +14,17 @@ from services.portfolio_service import PortfolioService
 router = APIRouter(prefix="/assets", tags=["assets"])
 
 @router.get("")
-def get_assets(ticker: Optional[str] = None, asset_type: Optional[str] = None, db: Session = Depends(get_db)):
-    query = db.query(Asset).filter(Asset.status == AssetStatus.OPEN)
+def get_assets(ticker: Optional[str] = None, asset_type: Optional[str] = None, status: Optional[str] = "open", db: Session = Depends(get_db)):
+    query = db.query(Asset)
+    
+    if status == "open":
+        query = query.filter(Asset.status == AssetStatus.OPEN)
+    elif status == "closed":
+        query = query.filter(Asset.status == AssetStatus.CLOSED).filter(Asset.trades.any())
+    elif status == "all":
+        # Only show assets that have trades
+        query = query.filter(Asset.trades.any())
+    
     if ticker:
         query = query.filter(Asset.ticker == ticker.upper())
     if asset_type:
@@ -24,19 +33,30 @@ def get_assets(ticker: Optional[str] = None, asset_type: Optional[str] = None, d
     assets = query.all()
     
     # Auto-fix: Close any assets with qty <= 0 that are incorrectly OPEN
-    for a in assets:
-        if a.quantity <= 0:
-            a.status = AssetStatus.CLOSED
-    db.commit()
-    
-    # Re-fetch after potential auto-fix
-    assets = [a for a in assets if a.quantity > 0]
+    if status == "open" or status == "all":
+        modified = False
+        for a in assets:
+            if a.status == AssetStatus.OPEN and a.quantity <= 0:
+                a.status = AssetStatus.CLOSED
+                modified = True
+        if modified:
+            db.commit()
     
     result = []
     for a in assets:
         price = ValuationService.get_asset_price(a, db)
+        
+        # Calculate PNL from trade history
+        # total_amount in Trade is absolute value.
+        buy_total = sum(t.total_amount for t in a.trades if t.action == TradeAction.BUY)
+        sell_total = sum(t.total_amount for t in a.trades if t.action == TradeAction.SELL)
+        current_value = a.quantity * price
+        
+        total_pnl = (sell_total + current_value) - buy_total
+        realized_pnl = sell_total - (buy_total if a.status == AssetStatus.CLOSED else (buy_total - (a.quantity * a.avg_cost_basis)))
+
         # Metadata extraction
-        exp_date_str = a.metadata_json.get("expiration_date")
+        exp_date_str = a.metadata_json.get("expiration_date") if a.metadata_json else None
         days_to_expiry = None
         if exp_date_str:
             try:
@@ -45,7 +65,7 @@ def get_assets(ticker: Optional[str] = None, asset_type: Optional[str] = None, d
 
         # For options, get current underlying stock price
         underlying_current_price = None
-        if a.asset_type == AssetType.OPTION:
+        if a.asset_type == AssetType.OPTION and a.status == AssetStatus.OPEN:
             from services.price_service import get_current_price
             underlying_current_price = get_current_price(a.ticker, db=db)
 
@@ -53,11 +73,15 @@ def get_assets(ticker: Optional[str] = None, asset_type: Optional[str] = None, d
             "id": a.id,
             "ticker": a.ticker,
             "type": a.asset_type.value,
+            "status": a.status.value,
             "display_name": a.display_name,
             "quantity": a.quantity,
             "avg_cost_basis": a.avg_cost_basis,
             "current_price": price,
-            "current_value": a.quantity * price,
+            "current_value": current_value,
+            "total_pnl": total_pnl,
+            "realized_pnl": realized_pnl,
+            "unrealized_pnl": total_pnl - realized_pnl,
             "expiration_date": exp_date_str,
             "days_to_expiry": days_to_expiry,
             "metadata": a.metadata_json,
@@ -116,7 +140,7 @@ def get_recent_trades(limit: int = 20, db: Session = Depends(get_db)):
             "current_price": current_price,
             "pnl": pnl,
             "pnl_percent": pnl_pct,
-            "asset_status": asset.status.value if asset else "CLOSED"
+            "asset_status": asset.status.value if asset else "closed"
         })
     return result
 @router.delete("/trades/{trade_id}")

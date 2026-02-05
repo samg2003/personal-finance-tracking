@@ -45,10 +45,11 @@ export async function getExpiringAlerts() {
 
 // ============ ASSETS (NEW UNIFIED) ============
 
-export async function getAssets(ticker, assetType) {
+export async function getAssets(ticker, assetType, status = 'open') {
     let params = [];
     if (ticker) params.push(`ticker=${ticker}`);
     if (assetType) params.push(`asset_type=${assetType}`);
+    if (status) params.push(`status=${status}`);
     const query = params.length ? `?${params.join('&')}` : '';
     return fetchApi(`/assets${query}`);
 }

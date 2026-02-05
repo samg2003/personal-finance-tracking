@@ -14,6 +14,7 @@ export default function Trades() {
     const [trades, setTrades] = useState([]);
     const [summary, setSummary] = useState(null);
     const [loading, setLoading] = useState(true);
+    const [viewMode, setViewMode] = useState('open'); // 'open' or 'all'
     const [showTradeForm, setShowTradeForm] = useState(false);
     const [selectedTrade, setSelectedTrade] = useState(null);
     const [isDetailModalOpen, setIsDetailModalOpen] = useState(false);
@@ -22,8 +23,8 @@ export default function Trades() {
         try {
             setLoading(true);
             const [assetsData, tradesData, summaryData] = await Promise.all([
-                getAssets(),
-                getRecentTrades(50),
+                getAssets(null, null, viewMode),
+                getRecentTrades(1000),
                 fetch('/api/dashboard/summary').then(r => r.json())
             ]);
             setAssets(assetsData);
@@ -38,7 +39,7 @@ export default function Trades() {
 
     useEffect(() => {
         fetchData();
-    }, []);
+    }, [viewMode]);
 
     const handleAddTrade = async (tradeData) => {
         await addUnifiedTrade(tradeData);
@@ -77,8 +78,30 @@ export default function Trades() {
         <div className="space-y-6">
             <div className="flex items-center justify-between">
                 <div>
-                    <h1 className="text-3xl font-bold">Unified Portfolio</h1>
-                    <p className="text-muted-foreground mt-1">Manage all stocks and options in one place</p>
+                    <h1 className="text-3xl font-bold">Portfolio Trades</h1>
+                    <div className="flex items-center gap-4 mt-1">
+                        <p className="text-muted-foreground">Manage all stocks and options in one place</p>
+                        <div className="flex bg-muted/50 p-1 rounded-lg border border-border/50">
+                            <button
+                                onClick={() => setViewMode('open')}
+                                className={cn(
+                                    "px-3 py-1 text-xs font-bold rounded-md transition-all",
+                                    viewMode === 'open' ? "bg-primary text-primary-foreground shadow-sm" : "text-muted-foreground hover:text-foreground"
+                                )}
+                            >
+                                Open Only
+                            </button>
+                            <button
+                                onClick={() => setViewMode('all')}
+                                className={cn(
+                                    "px-3 py-1 text-xs font-bold rounded-md transition-all",
+                                    viewMode === 'all' ? "bg-primary text-primary-foreground shadow-sm" : "text-muted-foreground hover:text-foreground"
+                                )}
+                            >
+                                All Trades
+                            </button>
+                        </div>
+                    </div>
                 </div>
                 <Button onClick={() => setShowTradeForm(true)}>
                     <Plus className="h-4 w-4 mr-2" />
@@ -110,128 +133,202 @@ export default function Trades() {
                 </Card>
             </div>
 
-            {/* Stocks and Options Side by Side */}
-            <div className="grid gap-6 lg:grid-cols-2">
-                {/* Stocks Card */}
-                <Card className="glass">
-                    <CardHeader>
-                        <CardTitle className="flex items-center gap-2">
-                            <Briefcase className="h-5 w-5 text-blue-400" />
-                            Open Stocks
-                        </CardTitle>
-                    </CardHeader>
-                    <CardContent>
-                        <div className="overflow-x-auto">
-                            <table className="w-full text-sm">
-                                <thead>
-                                    <tr className="border-b border-border text-left">
-                                        <th className="pb-3 font-medium text-muted-foreground">Ticker</th>
-                                        <th className="pb-3 font-medium text-muted-foreground">Qty</th>
-                                        <th className="pb-3 font-medium text-muted-foreground">Avg Cost</th>
-                                        <th className="pb-3 font-medium text-muted-foreground">Price</th>
-                                        <th className="pb-3 font-medium text-muted-foreground text-right">P/L</th>
-                                    </tr>
-                                </thead>
-                                <tbody>
-                                    {stocksOnly.map((asset) => {
-                                        const pnl = (asset.current_price - asset.avg_cost_basis) * asset.quantity;
-                                        const pnlPercent = ((asset.current_price / asset.avg_cost_basis) - 1) * 100;
-                                        return (
-                                            <tr key={asset.id} className="border-b border-border/50 hover:bg-muted/20 transition-colors">
-                                                <td className="py-3 font-semibold">{asset.ticker}</td>
-                                                <td className="py-3">{asset.quantity}</td>
-                                                <td className="py-3">{formatCurrency(asset.avg_cost_basis)}</td>
-                                                <td className="py-3">{formatCurrency(asset.current_price)}</td>
-                                                <td className={`py-3 text-right font-medium ${getGainLossClass(pnl)}`}>
-                                                    {pnl >= 0 ? '+' : ''}{formatCurrency(pnl)}
-                                                    <span className="text-xs ml-1">({pnlPercent >= 0 ? '+' : ''}{pnlPercent.toFixed(1)}%)</span>
-                                                </td>
-                                            </tr>
-                                        );
-                                    })}
-                                    {stocksOnly.length === 0 && (
-                                        <tr><td colSpan="5" className="py-4 text-center text-muted-foreground">No open stocks</td></tr>
-                                    )}
-                                </tbody>
-                            </table>
-                        </div>
-                    </CardContent>
-                </Card>
+            {/* Conditional Views */}
+            {viewMode === 'open' ? (
+                <div className="grid gap-6 lg:grid-cols-2">
+                    {/* Stocks Card */}
+                    <Card className="glass">
+                        <CardHeader>
+                            <CardTitle className="flex items-center gap-2">
+                                <Briefcase className="h-5 w-5 text-blue-400" />
+                                Open Stocks
+                            </CardTitle>
+                        </CardHeader>
+                        <CardContent>
+                            <div className="overflow-x-auto">
+                                <table className="w-full text-sm">
+                                    <thead>
+                                        <tr className="border-b border-border text-left">
+                                            <th className="pb-3 font-medium text-muted-foreground">Ticker</th>
+                                            <th className="pb-3 font-medium text-muted-foreground">Qty</th>
+                                            <th className="pb-3 font-medium text-muted-foreground">Avg Cost</th>
+                                            <th className="pb-3 font-medium text-muted-foreground">Price</th>
+                                            <th className="pb-3 font-medium text-muted-foreground text-right">P/L</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        {stocksOnly.map((asset) => {
+                                            const pnl = (asset.current_price - asset.avg_cost_basis) * asset.quantity;
+                                            const pnlPercent = ((asset.current_price / asset.avg_cost_basis) - 1) * 100;
+                                            return (
+                                                <tr key={asset.id} className="border-b border-border/50 hover:bg-muted/20 transition-colors">
+                                                    <td className="py-3 font-semibold">{asset.ticker}</td>
+                                                    <td className="py-3">{asset.quantity}</td>
+                                                    <td className="py-3">{formatCurrency(asset.avg_cost_basis)}</td>
+                                                    <td className="py-3">{formatCurrency(asset.current_price)}</td>
+                                                    <td className={`py-3 text-right font-medium ${getGainLossClass(pnl)}`}>
+                                                        {pnl >= 0 ? '+' : ''}{formatCurrency(pnl)}
+                                                        <span className="text-xs ml-1">({pnlPercent >= 0 ? '+' : ''}{pnlPercent.toFixed(1)}%)</span>
+                                                    </td>
+                                                </tr>
+                                            );
+                                        })}
+                                        {stocksOnly.length === 0 && (
+                                            <tr><td colSpan="5" className="py-4 text-center text-muted-foreground">No open stocks</td></tr>
+                                        )}
+                                    </tbody>
+                                </table>
+                            </div>
+                        </CardContent>
+                    </Card>
 
-                {/* Options Card */}
-                <Card className="glass">
-                    <CardHeader>
-                        <CardTitle className="flex items-center gap-2">
-                            <ArrowUpRight className="h-5 w-5 text-purple-400" />
-                            Open Options
-                        </CardTitle>
-                    </CardHeader>
-                    <CardContent>
-                        <div className="overflow-x-auto">
-                            <table className="w-full text-sm">
-                                <thead>
-                                    <tr className="border-b border-border text-left">
-                                        <th className="pb-3 font-medium text-muted-foreground">Name</th>
-                                        <th className="pb-3 font-medium text-muted-foreground">Qty</th>
-                                        <th className="pb-3 font-medium text-muted-foreground">Underlying</th>
-                                        <th className="pb-3 font-medium text-muted-foreground text-right">Total Cost</th>
-                                        <th className="pb-3 font-medium text-muted-foreground text-right">Total Current Value</th>
-                                        <th className="pb-3 font-medium text-muted-foreground text-right">P/L</th>
-                                    </tr>
-                                </thead>
-                                <tbody>
-                                    {optionsOnly.map((asset) => {
-                                        const entryPrice = asset.metadata?.underlying_price_at_entry;
-                                        const currentUnderlying = asset.underlying_current_price;
-                                        const totalCost = asset.avg_cost_basis * asset.quantity;
-                                        const totalValue = asset.current_value;
-                                        const pnl = totalValue - totalCost;
-                                        const pnlPercent = totalCost > 0 ? (pnl / totalCost * 100) : 0;
+                    {/* Options Card */}
+                    <Card className="glass">
+                        <CardHeader>
+                            <CardTitle className="flex items-center gap-2">
+                                <ArrowUpRight className="h-5 w-5 text-purple-400" />
+                                Open Options
+                            </CardTitle>
+                        </CardHeader>
+                        <CardContent>
+                            <div className="overflow-x-auto">
+                                <table className="w-full text-sm">
+                                    <thead>
+                                        <tr className="border-b border-border text-left">
+                                            <th className="pb-3 font-medium text-muted-foreground">Name</th>
+                                            <th className="pb-3 font-medium text-muted-foreground">Qty</th>
+                                            <th className="pb-3 font-medium text-muted-foreground">Underlying</th>
+                                            <th className="pb-3 font-medium text-muted-foreground text-right">Total Cost</th>
+                                            <th className="pb-3 font-medium text-muted-foreground text-right">Total Current Value</th>
+                                            <th className="pb-3 font-medium text-muted-foreground text-right">P/L</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        {optionsOnly.map((asset) => {
+                                            const entryPrice = asset.metadata?.underlying_price_at_entry;
+                                            const currentUnderlying = asset.underlying_current_price;
+                                            const totalCost = asset.avg_cost_basis * asset.quantity;
+                                            const totalValue = asset.current_value;
+                                            const pnl = totalValue - totalCost;
+                                            const pnlPercent = totalCost > 0 ? (pnl / totalCost * 100) : 0;
 
-                                        return (
-                                            <tr key={asset.id} className="border-b border-border/50 hover:bg-muted/20 transition-colors">
-                                                <td className="py-3">
-                                                    <div className="font-semibold text-xs">{asset.display_name}</div>
-                                                </td>
-                                                <td className="py-3">{asset.quantity}</td>
-                                                <td className="py-3">
-                                                    <div className="flex flex-col">
-                                                        <span className="font-bold text-primary">
-                                                            {currentUnderlying ? formatCurrency(currentUnderlying) : '-'}
-                                                        </span>
-                                                        {entryPrice && (
-                                                            <span className="text-[10px] text-muted-foreground">
-                                                                Initial: {formatCurrency(entryPrice)}
+                                            return (
+                                                <tr key={asset.id} className="border-b border-border/50 hover:bg-muted/20 transition-colors">
+                                                    <td className="py-3">
+                                                        <div className="font-semibold text-xs">{asset.display_name}</div>
+                                                    </td>
+                                                    <td className="py-3">{asset.quantity}</td>
+                                                    <td className="py-3">
+                                                        <div className="flex flex-col">
+                                                            <span className="font-bold text-primary">
+                                                                {currentUnderlying ? formatCurrency(currentUnderlying) : '-'}
                                                             </span>
-                                                        )}
-                                                    </div>
-                                                </td>
-                                                <td className="py-3 text-right">
-                                                    {formatCurrency(totalCost)}
-                                                </td>
-                                                <td className="py-3 text-right font-medium">
-                                                    {formatCurrency(totalValue)}
-                                                </td>
-                                                <td className={`py-3 text-right font-medium ${getGainLossClass(pnl)}`}>
-                                                    <div className="flex flex-col items-end">
-                                                        <span>{pnl >= 0 ? '+' : ''}{formatCurrency(pnl)}</span>
-                                                        <span className="text-[10px]">
-                                                            {pnlPercent >= 0 ? '▲' : '▼'} {Math.abs(pnlPercent).toFixed(1)}%
-                                                        </span>
-                                                    </div>
-                                                </td>
-                                            </tr>
-                                        );
-                                    })}
-                                    {optionsOnly.length === 0 && (
-                                        <tr><td colSpan="5" className="py-4 text-center text-muted-foreground">No open options</td></tr>
-                                    )}
+                                                            {entryPrice && (
+                                                                <span className="text-[10px] text-muted-foreground">
+                                                                    Initial: {formatCurrency(entryPrice)}
+                                                                </span>
+                                                            )}
+                                                        </div>
+                                                    </td>
+                                                    <td className="py-3 text-right">
+                                                        {formatCurrency(totalCost)}
+                                                    </td>
+                                                    <td className="py-3 text-right font-medium">
+                                                        {formatCurrency(totalValue)}
+                                                    </td>
+                                                    <td className={`py-3 text-right font-medium ${getGainLossClass(pnl)}`}>
+                                                        <div className="flex flex-col items-end">
+                                                            <span>{pnl >= 0 ? '+' : ''}{formatCurrency(pnl)}</span>
+                                                            <span className="text-[10px]">
+                                                                {pnlPercent >= 0 ? '▲' : '▼'} {Math.abs(pnlPercent).toFixed(1)}%
+                                                            </span>
+                                                        </div>
+                                                    </td>
+                                                </tr>
+                                            );
+                                        })}
+                                        {optionsOnly.length === 0 && (
+                                            <tr><td colSpan="6" className="py-4 text-center text-muted-foreground">No open options</td></tr>
+                                        )}
+                                    </tbody>
+                                </table>
+                            </div>
+                        </CardContent>
+                    </Card>
+                </div>
+            ) : (
+                <Card className="glass">
+                    <CardHeader>
+                        <CardTitle className="flex items-center gap-2">
+                            <History className="h-5 w-5 text-blue-400" />
+                            Lifetime Portfolio (Ticker Summary)
+                        </CardTitle>
+                    </CardHeader>
+                    <CardContent>
+                        <div className="overflow-x-auto">
+                            <table className="w-full text-sm">
+                                <thead>
+                                    <tr className="border-b border-border text-left font-black uppercase text-[10px] tracking-widest text-muted-foreground/60">
+                                        <th className="pb-3 px-2">Ticker</th>
+                                        <th className="pb-3">Type Split</th>
+                                        <th className="pb-3 text-right">Realized P&L</th>
+                                        <th className="pb-3 text-right">Unrealized P&L</th>
+                                        <th className="pb-3 text-right">Total P&L</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {(() => {
+                                        const grouped = assets.reduce((acc, a) => {
+                                            if (!acc[a.ticker]) acc[a.ticker] = { ticker: a.ticker, totalPnl: 0, realizedPnl: 0, unrealizedPnl: 0, sTotalPnl: 0, oTotalPnl: 0 };
+                                            const t = acc[a.ticker];
+                                            t.totalPnl += (a.total_pnl || 0);
+                                            t.realizedPnl += (a.realized_pnl || 0);
+                                            t.unrealizedPnl += (a.unrealized_pnl || 0);
+                                            if (a.type === 'stock') {
+                                                t.sTotalPnl += (a.total_pnl || 0);
+                                            } else {
+                                                t.oTotalPnl += (a.total_pnl || 0);
+                                            }
+                                            return acc;
+                                        }, {});
+
+                                        return Object.values(grouped)
+                                            .sort((a, b) => b.totalPnl - a.totalPnl)
+                                            .map((g) => (
+                                                <tr key={g.ticker} className="border-b border-border/50 hover:bg-muted/10 transition-colors group">
+                                                    <td className="py-4 px-2">
+                                                        <div className="font-black text-xl tracking-tighter">{g.ticker}</div>
+                                                    </td>
+                                                    <td className="py-4">
+                                                        <div className="flex flex-col gap-1">
+                                                            <div className="flex items-center gap-2">
+                                                                <span className="text-[10px] uppercase font-bold text-blue-400/80">Stock</span>
+                                                                <span className={cn("text-xs font-bold", getGainLossClass(g.sTotalPnl))}>{formatCurrency(g.sTotalPnl)}</span>
+                                                            </div>
+                                                            <div className="flex items-center gap-2">
+                                                                <span className="text-[10px] uppercase font-bold text-purple-400/80">Options</span>
+                                                                <span className={cn("text-xs font-bold", getGainLossClass(g.oTotalPnl))}>{formatCurrency(g.oTotalPnl)}</span>
+                                                            </div>
+                                                        </div>
+                                                    </td>
+                                                    <td className={cn("py-4 text-right font-bold", getGainLossClass(g.realizedPnl))}>
+                                                        {formatCurrency(g.realizedPnl)}
+                                                    </td>
+                                                    <td className={cn("py-4 text-right font-bold", getGainLossClass(g.unrealizedPnl))}>
+                                                        {formatCurrency(g.unrealizedPnl)}
+                                                    </td>
+                                                    <td className={cn("py-4 text-right font-black text-lg tracking-tighter", getGainLossClass(g.totalPnl))}>
+                                                        {formatCurrency(g.totalPnl)}
+                                                    </td>
+                                                </tr>
+                                            ));
+                                    })()}
                                 </tbody>
                             </table>
                         </div>
                     </CardContent>
                 </Card>
-            </div>
+            )}
 
             <Card className="glass">
                 <CardHeader>
@@ -268,7 +365,7 @@ export default function Trades() {
                                         <div className="text-[10px] text-muted-foreground uppercase font-bold tracking-widest">Total Trade</div>
                                         <div className="font-bold">{formatCurrency(trade.total_amount)}</div>
                                     </div>
-                                    {trade.asset_status === 'OPEN' && (
+                                    {trade.asset_status === 'open' && (
                                         <div className="w-24 text-right hidden lg:block">
                                             <div className="text-[10px] text-muted-foreground uppercase font-bold tracking-widest">Net P&L</div>
                                             <div className={cn("font-bold text-sm", getGainLossClass(trade.pnl))}>
