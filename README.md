@@ -1,79 +1,56 @@
-# Portfolio Tracker
+# 🚀 Premium Portfolio Tracker
 
-A personal finance dashboard for tracking stocks, options strategies, and portfolio performance with S&P 500 benchmarking.
+A high-fidelity personal finance dashboard designed to track complex portfolios encompassing stocks and advanced option strategies. It provides real-time P&L, deep performance analytics, and automated S&P 500 benchmarking.
 
-## Features
+![Dashboard Preview](https://via.placeholder.com/800x450?text=Premium+Dark+UI+Dashboard)
 
-- **Stock Tracking**: Buy/sell trades with automatic cost basis calculation
-- **Options Strategies**: Track vertical spreads, LEAPs, naked options, and synthetic covered calls
-- **Monthly Snapshots**: Record portfolio value over time
-- **S&P 500 Benchmark**: Compare your returns against the market
-- **Expiry Alerts**: Get notified when options are expiring within 90 days
+## ✨ Core Features
 
-## Quick Start
+### 📊 Performance & Analytics
+- **Market Benchmarking**: Real-time comparison against S&P 500 (VOO) based on your specific capital entry dates.
+- **Lifetime Portfolio View**: Aggregated P&L across all historical tickers, including realized, unrealized, and total gains.
+- **Unified P&L Tracking**: Distinct tracking for "Total Change" (including deposits) vs "Market Gain" (pure investment alpha).
+- **Net Capital Flow**: Visual tracking of contributions and withdrawals over time.
 
-### Backend
+### 📈 Trading & Inventory
+- **Unified Asset Model**: Stocks and options tracked in a single, cohesive ledger.
+- **Option Strategy Engine**: Native support for Vertical Spreads, Iron Condors, LEAPs, and Synthetic Covered Calls.
+- **Manual Enterprise Logic**: Ability to manually override option prices for illiquid or complex positions.
+- **Smart Snapshots**: Record-keeping via a reconciliation workflow that compares live positions to past data.
 
+### 🎨 Visual Excellence
+- **Vibrant Dark Mode**: Glassmorphic UI design with curated HSL color palettes.
+- **Interactive Charts**: Responsive performance and allocation visualizations powered by Recharts.
+- **Expiry Alerts**: Real-time monitoring of upcoming option expirations.
+
+## 🛠 Tech Stack
+- **Backend**: FastAPI (Python), SQLAlchemy, yFinance.
+- **Frontend**: React (Vite), Tailwind CSS, Lucide Icons, Recharts.
+- **Database**: SQLite (Zero-config, portable).
+
+## 🚀 Quick Start
+
+### 1. Backend Setup
 ```bash
 cd backend
 pip3 install -r requirements.txt
+# NOTE: If you see a database error on first launch, delete backend/portfolio.db 
+# (it may be an encrypted placeholder) and restart.
 python3 main.py
 ```
+*API running at [http://localhost:8000](http://localhost:8000)*
 
-The API will run at http://localhost:8000
-
-### Frontend
-
+### 2. Frontend Setup
 ```bash
 cd frontend
 npm install
 npm run dev
 ```
+*App running at [http://localhost:5173](http://localhost:5173)*
 
-The app will run at http://localhost:5173
+## 📖 Documentation
+Detailed information regarding design decisions, data models, and system coupling can be found in the **[ARCHITECTURE.md](./ARCHITECTURE.md)**.
 
-## Data Storage
-
-All data is stored in a single SQLite file (`backend/portfolio.db`). To migrate to a new machine, simply copy this file along with the codebase.
-
-## Project Structure
-
-```
-stock_analysis/
-├── backend/
-│   ├── main.py           # FastAPI entry point
-│   ├── database.py       # SQLAlchemy models
-│   ├── schemas.py        # Pydantic schemas
-│   ├── routers/          # API endpoints
-│   │   ├── stocks.py
-│   │   ├── options.py
-│   │   ├── snapshots.py
-│   │   └── benchmark.py
-│   └── services/         # Business logic
-│       ├── price_service.py
-│       └── benchmark_service.py
-├── frontend/
-│   ├── src/
-│   │   ├── App.jsx
-│   │   ├── pages/
-│   │   ├── components/
-│   │   └── lib/
-│   └── ...
-└── README.md
-```
-
-## Adding New Features
-
-### New Options Strategy Type
-
-1. Add to `StrategyType` enum in `backend/database.py`
-2. Create schema in `backend/schemas.py`
-3. Update `get_strategy_display_name()` in `backend/routers/options.py`
-4. Add form fields in `frontend/src/components/StrategyForm.jsx`
-
-### New Asset Class
-
-1. Create new table in `database.py`
-2. Create router in `routers/`
-3. Add to monthly snapshot if needed
-4. Create frontend page and forms
+## 📂 Data Management
+- **Source of Truth**: All tracking data is stored in `backend/portfolio.db`.
+- **Privacy Core**: The project supports **git-crypt**. If the database is encrypted, you must unlock it with your secret key or delete it to start with a fresh slate.

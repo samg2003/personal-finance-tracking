@@ -1,0 +1,4 @@
+# Encrypt databases and logs using git-crypt
+portfolio.db filter=git-crypt diff=git-crypt
+backend/portfolio.db filter=git-crypt diff=git-crypt
+*.log filter=git-crypt diff=git-crypt
